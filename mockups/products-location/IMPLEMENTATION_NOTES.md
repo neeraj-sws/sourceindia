@@ -82,3 +82,7 @@ Real implementation me suggestions `/location/cities/:state_id` (ya seller-citie
 
 ## Update: sub-category ordering
 "Explore by Products" ke pehle 5 cards aur sidebar list dono ek hi order me: **jin sub-categories me products zyada hain wo pehle** (barabari par naam A-Z). Real API me ye `ORDER BY product_count DESC, name ASC` hoga (count already sidebar ke liye nikalna hai, extra query nahi).
+
+## Update: Related Categories (sidebar)
+Sidebar me "Sub Categories" ke neeche naya block **Related Categories (same Sub Category)** add hua hai — same Category > Sub Category ke baaki **Item Categories** (siblings), product count ke saath. Click par us item category ka parent-category search khulta hai (`icat=<id>`). Mockup me names/counts SAMPLE hain (DB dump available nahi tha).
+Real API: `item_category` where `sub_category_id = current item_category.sub_category_id AND id != current`, count = approved products; `ORDER BY count DESC`. Naya table/module nahi — existing item category data reuse. Extra effort ~0.5 din (1 endpoint + sidebar block).
