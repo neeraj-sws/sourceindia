@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parent category + All India | Source India (mockup)</title>
+<link rel="icon" href="../../frontend/public/favicon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+<!-- the site's own CSS, same order the React app loads it -->
+<link rel="stylesheet" href="../../frontend/src/assets/css/style.css">
+<link rel="stylesheet" href="../../frontend/src/assets/css/app.css">
+<link rel="stylesheet" href="../../frontend/src/assets/css/icons.css">
+<link rel="stylesheet" href="../../frontend/src/css/home.css">
+<link rel="stylesheet" href="products-location.css">
+</head>
+<body data-base-url="/products" data-params='{"icat":"83","city":""}'>
+
+<div class="mockup-note"><div class="container-xxl">
+  <strong>MOCKUP</strong> &middot; Parent category search, city = All India (default): 5 sub category cards, all sub categories in sidebar, all products. &middot; URL: <code id="mockup-url">/products?icat=83</code><br>
+  <a href="01-parent-category-all-india.html" class="current">1. Parent + All India</a><a href="01b-parent-category-delhi.html" class="">1b. Parent + Delhi</a><a href="02-sub-category-all-india.html" class="">2. Sub category + All India</a><a href="03-sub-category-mumbai.html" class="">3. Sub category + Mumbai</a>
+</div></div>
+
+
+<header class="mainHeader">
+  <div class="container-xxl">
+    <div class="top-bar px-xl-3 py-1 d-flex justify-content-between align-items-center">
+      <div class="welcomeBox d-lg-flex d-block">
+        <span class="text-nowrap">Welcome to Source India Portal</span>
+        <div class="text-center text-md-start d-none d-md-block"><span class="ms-xl-3 text-nowrap">Support: +91 00000 00000</span></div>
+      </div>
+      <div class="middleBox">
+        <form class="d-flex align-items-center flex-grow-1 position-relative w-100" onsubmit="return false">
+          <div class="search-bar-front d-flex w-100">
+            <select class="form-select w-auto px-3"><option>Products</option><option>Seller</option><option>Buyer</option></select>
+            <input type="text" class="form-control" placeholder="Enter product / service to search" value="Harmonic Filters">
+            <button class="btn search-btn" type="submit">Search</button>
+          </div>
+        </form>
+      </div>
+      <div class="lastbox"><div class="d-flex align-items-center gap-2">
+        <a href="#" class="thLink text-center me-2 lh-1 d-flex gap-2"><i class="lni lni-question-circle d-block"></i>Support</a>
+        <div class="lastboxbtns d-flex flex-sm-row flex-column gap-1">
+          <a href="#" class="btn btn-sm btnType1 text-nowrap">Sign In</a>
+          <a href="#" class="btn btn-sm btn-primary text-nowrap">Join Free</a>
+        </div></div></div>
+    </div>
+  </div>
+  <div class="bg-white py-0"><div class="container-xxl">
+    <nav class="navbar navbar-expand-lg py-0">
+      <a href="#" class="navbar-brand"><img src="../../frontend/public/logo.png" alt="Source India" height="80" class="me-2" style="width:auto"></a>
+      <a href="#" class="post-btn d-inline-block ms-auto me-2 order-lg-3">ELCINA Website</a>
+      <button class="navbar-toggler border-0 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" style="box-shadow:unset"><span class="bx bx-menu fs-1"></span></button>
+      <div class="collapse navbar-collapse px-3 py-2 rounded-2 centerMenu" id="mainNavbar">
+        <ul class="navbar-nav mx-auto mt-0">
+          <li class="nav-item"><a class="nav-link" href="#">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Companies</a></li>
+          <li class="nav-item"><a class="nav-link active" href="#">Products</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Categories</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Knowledge Center</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Contact Us</a></li>
+        </ul>
+        <a class="nav-link" href="#"><img src="../../frontend/public/icon1.svg" class="img-fluid sourcesatya" alt="" style="width:150px"></a>
+      </div>
+    </nav>
+  </div></div>
+</header>
+
+<div class="container-xxl my-4">
+  <div class="row">
+    <div class="col-12 col-lg-3">
+      
+<aside class="filter-sidebar mb-4">
+  <div class="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
+    <h3 class="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">Related Category <small class="opacity-75">(Harmonic Filters)</small></h3>
+    
+    <ul class="subcat-list"><li><a class="" href="#"><img src="../../frontend/public/default.png" alt=""><span class="name">AC/DC Filter</span><span class="num">(3)</span></a></li><li><a class="" href="02-sub-category-all-india.html"><img src="../../frontend/public/default.png" alt=""><span class="name">Active Harmonic Filter</span><span class="num">(5)</span></a></li><li><a class="" href="#"><img src="../../frontend/public/default.png" alt=""><span class="name">Harmonic Filter Reactor</span><span class="num">(3)</span></a></li><li><a class="" href="03-sub-category-mumbai.html"><img src="../../frontend/public/default.png" alt=""><span class="name">Passive Harmonic Filter</span><span class="num">(4)</span></a></li></ul>
+  </div>
+  <div class="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
+    <h3 class="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">Product Title</h3>
+    <div class="input-group flex-nowrap ps-2 pe-4"><i class="bx bx-search input-group-text"></i><input type="text" class="form-control" placeholder="Search products..."></div>
+  </div>
+  <div class="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
+    <h3 class="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">State</h3>
+    <div class="px-2" style="max-height:190px;overflow-y:auto"><div class="form-check mb-2"><input type="checkbox" class="form-check-input" id="st0"><label class="form-check-label" for="st0">Delhi</label></div><div class="form-check mb-2"><input type="checkbox" class="form-check-input" id="st1"><label class="form-check-label" for="st1">Gujarat</label></div><div class="form-check mb-2"><input type="checkbox" class="form-check-input" id="st2"><label class="form-check-label" for="st2">Maharashtra</label></div><div class="form-check mb-2"><input type="checkbox" class="form-check-input" id="st3"><label class="form-check-label" for="st3">Tamil Nadu</label></div><div class="form-check mb-2"><input type="checkbox" class="form-check-input" id="st4"><label class="form-check-label" for="st4">Uttar Pradesh</label></div><div class="form-check mb-2"><input type="checkbox" class="form-check-input" id="st5"><label class="form-check-label" for="st5">West Bengal</label></div></div>
+  </div>
+</aside>
+    </div>
+    <section class="col-12 col-lg-9 mb-4">
+      <div class="results-head">
+        <h1>Showing results for <em>Harmonic Filters</em></h1>
+        <span class="count">(<span data-product-count>15</span> Products Available)</span>
+      </div>
+
+      
+<div class="city-bar" aria-label="Filter by city">
+  <div class="city-label"><i class="bx bx-map-pin"></i><span>Filter by City</span></div>
+  <div class="city-scroller">
+    <button type="button" class="city-arrow me-1" id="city-prev" aria-label="Previous cities"><i class="bx bx-chevron-left"></i></button>
+    <div class="city-tabs" role="tablist"><button type="button" data-city="all" class="active">All India</button><button type="button" data-city="delhi" class="">Delhi</button><button type="button" data-city="noida" class="">Noida</button><button type="button" data-city="mumbai" class="">Mumbai</button><button type="button" data-city="chennai" class="">Chennai</button><button type="button" data-city="kolkata" class="">Kolkata</button><button type="button" data-city="ahmedabad" class="">Ahmedabad</button><button type="button" data-city="pune" class="">Pune</button><button type="button" data-city="bengaluru" class="">Bengaluru</button><button type="button" data-city="hyderabad" class="">Hyderabad</button><button type="button" data-city="gurugram" class="">Gurugram</button><button type="button" data-city="thane" class="">Thane</button><button type="button" data-city="chandigarh" class="">Chandigarh</button></div>
+    <button type="button" class="city-arrow ms-1" id="city-next" aria-label="Next cities"><i class="bx bx-chevron-right"></i></button>
+  </div>
+</div>
+
+      
+<section class="explore-box">
+  <h2>Explore by Products <small class="text-muted fw-normal ms-2">(4 sub categories)</small></h2>
+  <div class="explore-grid"><a class="explore-card" href="#"><img src="../../frontend/public/default.png" alt="AC/DC Filter"><span>AC/DC Filter</span></a><a class="explore-card" href="02-sub-category-all-india.html"><img src="../../frontend/public/default.png" alt="Active Harmonic Filter"><span>Active Harmonic Filter</span></a><a class="explore-card" href="#"><img src="../../frontend/public/default.png" alt="Harmonic Filter Reactor"><span>Harmonic Filter Reactor</span></a><a class="explore-card" href="03-sub-category-mumbai.html"><img src="../../frontend/public/default.png" alt="Passive Harmonic Filter"><span>Passive Harmonic Filter</span></a></div>
+</section>
+
+      <div class="mb-3 border px-3 py-2 bg-white rounded-2">
+        <div class="d-flex align-items-baseline justify-content-between gap-2">
+          <div class="d-flex align-items-center gap-2 flex-wrap chip-row"><strong class="me-1">Filter:</strong><span class="badge bg-primary text-white d-flex align-items-center">Harmonic Filters<button type="button" aria-label="Remove">&times;</button></span><span id="city-chip" class="badge bg-warning text-dark d-flex align-items-center d-none"><i class="bx bx-map-pin me-1"></i><span id="city-chip-name">All India</span><button type="button" id="clear-city" aria-label="Remove city" style="color:#1F2020">&times;</button></span></div>
+          <a href="01-parent-category-all-india.html" class="btn btn-sm btn-outline-danger text-nowrap">Clear All</a>
+        </div>
+      </div>
+
+      <div class="d-sm-flex align-items-center justify-content-between mb-2 primary-color-bg px-3 py-2 rounded-2 text-white">
+        <div class="d-flex mobileblock mb-0"><strong class="text-nowrap me-1">Sort By :</strong>
+          <ul class="list-unstyled filterLst d-flex flex-wrap mb-0">
+            <li class="sortPopular px-sm-2 ps-0 pe-2 border-0 border-end"><label class="m-0 sort-label"><input type="radio" class="invisible d-none" name="sortBy" checked><span>Default</span></label></li>
+            <li class="sortPopular px-2"><label class="m-0 sort-label"><input type="radio" class="invisible d-none" name="sortBy"><span>A to <i class="bx bx-sort-a-z ms-1"></i>Z</span></label></li>
+            <li class="sortPopular px-2 border-0 border-start border-end"><label class="m-0 sort-label"><input type="radio" class="invisible d-none" name="sortBy"><span>Z to A <i class="bx bx-sort-z-a ms-1"></i></span></label></li>
+            <li class="sortPopular px-2"><label class="m-0 sort-label"><input type="radio" class="invisible d-none" name="sortBy"><span>Newest First <i class="bx bx-sort-up ms-1"></i></span></label></li>
+          </ul></div>
+        <div class="ms-auto d-flex gap-2 align-items-center justify-content-between mobileblock">
+          <p class="mb-0 text-nowrap"><span data-product-count>15</span> Products</p>
+          <div class="d-lg-flex d-none gap-2 align-items-center">
+            <button class="btn btn-sm text-nowrap btn-orange" style="padding:.188rem .625rem"><i class="bx bx-grid-alt me-2"></i> Grid View</button>
+            <button class="btn btn-sm text-nowrap btn-outline-white text-white" style="padding:.188rem .625rem"><i class="bx bx-list-ul me-2"></i> List View</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="py-3 rounded-2 pb-0 mt-2"><div class="row">
+        
+<div class="col-lg-4 col-sm-6 mb-4 product-col" data-city="delhi" data-sub="active-harmonic-filter">
+  <div class="card text-dark border overflow-hidden products-list-cards h-100">
+    <div class="d-flex justify-content-center align-items-center border-bottom gridviewimg" style="width:100%;height:200px">
+      <img src="../../frontend/public/default.png" class="img-fluid p-2" alt="Active Harmonic Filter 100A 415V 3-Phase" style="object-fit:cover;border-radius:4px">
+    </div>
+    <div class="card-body pb-0" style="flex:1">
+      <h5 class="card-title">Active Harmonic Filter 100A 415V 3-Phase</h5>
+      <p class="card-text small text-muted mb-1">Part No: AHF-100-415</p>
+      <p class="card-text"><i class="bx bx-building"></i> Sample Power Systems Pvt Ltd</p>
+      <p class="card-text"><i class="bx bx-map"></i> <span class="city-pill">Delhi, Delhi</span></p>
+    </div>
+    <div class="card-footer d-flex gap-2">
+      <a href="#" class="btn btn-sm btn-orange text-white w-50 text-nowrap py-1 fw-medium orange-hoverbtn d-inline-block pt-2"><span>View</span></a>
+      <button type="button" class="btn btn-sm btn-outline-primary w-50 text-nowrap py-1 fw-medium">Send Enquiry</button>
+    </div>
+  </div>
+</div>
+<div class="col-lg-4 col-sm-6 mb-4 product-col" data-city="delhi" data-sub="active-harmonic-filter">
+  <div class="card text-dark border overflow-hidden products-list-cards h-100">
+    <div class="d-flex justify-content-center align-items-center border-bottom gridviewimg" style="width:100%;height:200px">
+      <img src="../../frontend/public/default.png" class="img-fluid p-2" alt="Active Harmonic Filter Rack Mount 75A" style="object-fit:cover;border-radius:4px">
+    </div>
+    <div class="card-body pb-0" style="flex:1">
+      <h5 class="card-title">Active Harmonic Filter Rack Mount 75A</h5>
+      <p class="card-text small text-muted mb-1">Part No: AHF-75-RM</p>
+      <p class="card-text"><i class="bx bx-building"></i> Sample Power Systems Pvt Ltd</p>
+      <p class="card-text"><i class="bx bx-map"></i> <span class="city-pill">Delhi, Delhi</span></p>
+    </div>
+    <div class="card-footer d-flex gap-2">
+      <a href="#" class="btn btn-sm btn-orange text-white w-50 text-nowrap py-1 fw-medium orange-hoverbtn d-inline-block pt-2"><span>View</span></a>
+      <button type="button" class="btn btn-sm btn-outline-primary w-50 text-nowrap py-1 fw-medium">Send Enquiry</button>
+    </div>
+  </div>
+</div>
+<div class="col-lg-4 col-sm-6 mb-4 product-col" data-city="mumbai" data-sub="active-harmonic-filter">
+  <div class="card text-dark border overflow-hidden products-list-cards h-100">
+    <div class="d-flex justify-content-center align-items-center border-bottom gridviewimg" style="width:100%;height:200px">
+      <img src="../../frontend/public/default.png" class="img-fluid p-2" alt="Active Harmonic Filter 50A Wall Mount" style="object-fit:cover;border-radius:4px">
+    </div>
+    <div class="card-body pb-0" style="flex:1">
+      <h5 class="card-title">Active Harmonic Filter 50A Wall Mount</h5>
+      <p class="card-text small text-muted mb-1">Part No: AHF-50-WM</p>
+      <p class="card-text"><i class="bx bx-building"></i> Sample Electro Controls</p>
+      <p class="card-text"><i class="bx bx-map"></i> <span class="city-pill">Mumbai, Maharashtra</span></p>
+    </div>
+    <div class="card-footer d-flex gap-2">
+      <a href="#" class="btn btn-sm btn-orange text-white w-50 text-nowrap py-1 fw-medium orange-hoverbtn d-inline-block pt-2"><span>View</span></a>
+      <button type="button" class="btn btn-sm btn-outline-primary w-50 text-nowrap py-1 fw-medium">Send Enquiry</button>
+    </div>
+  </div>
+</div>
+<div class="col-lg-4 col-sm-6 mb-4 product-col" data-city="noida" data-sub="active-harmonic-filter">
+  <div class="card text-dark border overflow-hidden products-list-cards h-100">
+    <div class="d-flex justify-content-center align-items-center border-bottom gridviewimg" style="width:100%;height:200px">
+      <img src="../../frontend/public/default.png" class="img-fluid p-2" alt="Active Harmonic Filter for Data Centre 200A" style="object-fit:cover;border-radius:4px">
+    </div>
+    <div class="card-body pb-0" style="flex:1">
+      <h5 class="card-title">Active Harmonic Filter for Data Centre 200A</h5>
+      <p class="card-text small text-muted mb-1">Part No: AHF-200-DC</p>
+      <p class="card-text"><i class="bx bx-building"></i> Sample Drives &amp; Automation</p>
+      <p class="card-text"><i class="bx bx-map"></i> <span class="city-pill">Noida, Uttar Pradesh</span></p>
+    </div>
+    <div class="card-footer d-flex gap-2">
+      <a href="#" class="btn btn-sm btn-orange text-white w-50 text-nowrap py-1 fw-medium orange-hoverbtn d-inline-block pt-2"><span>View</span></a>
+      <button type="button" class="btn btn-sm btn-outline-primary w-50 text-nowrap py-1 fw-medium">Send Enquiry</button>
+    </div>
+  </div>
+</div>
+<div class="col-lg-4 col-sm-6 mb-4 product-col" data-city="pune" data-sub="active-harmonic-filter">
+  <div class="card text-dark border overflow-hidden products-list-cards h-100">
+    <div class="d-flex justify-content-center align-items-center border-bottom gridviewimg" style="width:100%;height:200px">
+      <img src="../../frontend/public/default.png" class="img-fluid p-2" alt="Active Harmonic Filter 4-Wire 150A" style="object-fit:cover;border-radius:4px">
+    </div>
+    <div class="card-body pb-0" style="flex:1">
+      <h5 class="card-title">Active Harmonic Filter 4-Wire 150A</h5>
+      <p class="card-text small text-muted mb-1">Part No: AHF-150-4W</p>
+      <p class="card-text"><i class="bx bx-building"></i> Sample Industrial Solutions</p>
+      <p class="card-text"><i class="bx bx-map"></i> <span class="city-pill">Pune, Maharashtra</span></p>
+    </div>
+    <div class="card-footer d-flex gap-2">
+      <a href="#" class="btn btn-sm btn-orange text-white w-50 text-nowrap py-1 fw-medium orange-hoverbtn d-inline-block pt-2"><span>View</span></a>
+      <button type="button" class="btn btn-sm btn-outline-primary w-50 text-nowrap py-1 fw-medium">Send Enquiry</button>
+    </div>
+  </div>
+</div>
+<div class="col-lg-4 col-sm-6 mb-4 product-col" data-city="mumbai" data-sub="passive-harmonic-filter">
+  <div class="card text-dark border overflow-hidden products-list-cards h-100">
+    <div class="d-flex justify-content-center align-items-center border-bottom gridviewimg" style="width:100%;height:200px">
+      <img src="../../frontend/public/default.png" class="img-fluid p-2" alt="Passive Harmonic Filter 5th Order 3-Phase" style="object-fit:cover;border-radius:4px">
+    </div>
+    <div class="card-body pb-0" style="flex:1">
+      <h5 class="card-title">Passive Harmonic Filter 5th Order 3-Phase</h5>
+      <p class="card-text small text-muted mb-1">Part No: PHF-5TH-3P</p>
+      <p class="card-text"><i class="bx bx-building"></i> Sample Electro Controls</p>
+      <p class="card-text"><i class="bx bx-map"></i> <span class="city-pill">Mumbai, Maharashtra</span></p>
+    </div>
+    <div class="card-footer d-flex gap-2">
+      <a href="#" class="btn btn-sm btn-orange text-white w-50 text-nowrap py-1 fw-medium orange-hoverbtn d-inline-block pt-2"><span>View</span></a>
+      <button type="button" class="btn btn-sm btn-outline-primary w-50 text-nowrap py-1 fw-medium">Send Enquiry</button>
+    </div>
+  </div>
+</div>
+<div class="col-lg-4 col-sm-6 mb-4 product-col" data-city="mumbai" data-sub="passive-harmonic-filter">
+  <div class="card text-dark border overflow-hidden products-list-cards h-100">
+    <div class="d-flex justify-content-center align-items-center border-bottom gridviewimg" style="width:100%;height:200px">
+      <img src="../../frontend/public/default.png" class="img-fluid p-2" alt="Passive Harmonic Filter Detuned 7%" style="object-fit:cover;border-radius:4px">
+    </div>
+    <div class="card-body pb-0" style="flex:1">
+      <h5 class="card-title">Passive Harmonic Filter Detuned 7%</h5>
+      <p class="card-text small text-muted mb-1">Part No: PHF-D7</p>
+      <p class="card-text"><i class="bx bx-building"></i> Sample Capacitors Ltd</p>
+      <p class="card-text"><i class="bx bx-map"></i> <span class="city-pill">Mumbai, Maharashtra</span></p>
+    </div>
+    <div class="card-footer d-flex gap-2">
+      <a href="#" class="btn btn-sm btn-orange text-white w-50 text-nowrap py-1 fw-medium orange-hoverbtn d-inline-block pt-2"><span>View</span></a>
+      <button type="button" class="btn btn-sm btn-outline-primary w-50 text-nowrap py-1 fw-medium">Send Enquiry</button>
+    </div>
+  </div>
+</div>
+<div class="col-lg-4 col-sm-6 mb-4 product-col" data-city="delhi" data-sub="passive-harmonic-filter">
+  <div class="card text-dark border overflow-hidden products-list-cards h-100">
+    <div class="d-flex justify-content-center align-items-center border-bottom gridviewimg" style="width:100%;height:200px">
+      <img src="../../frontend/public/default.png" class="img-fluid p-2" alt="Passive Harmonic Filter for VFD 55 kW" style="object-fit:cover;border-radius:4px">
+    </div>
+    <div class="card-body pb-0" style="flex:1">
+      <h5 class="card-title">Passive Harmonic Filter for VFD 55 kW</h5>
+      <p class="card-text small text-muted mb-1">Part No: PHF-VFD-55</p>
+      <p class="card-text"><i class="bx bx-building"></i> Sample Power Systems Pvt Ltd</p>
+      <p class="card-text"><i class="bx bx-map"></i> <span class="city-pill">Delhi, Delhi</span></p>
+    </div>
+    <div class="card-footer d-flex gap-2">
+      <a href="#" class="btn btn-sm btn-orange text-white w-50 text-nowrap py-1 fw-medium orange-hoverbtn d-inline-block pt-2"><span>View</span></a>
+      <button type="button" class="btn btn-sm btn-outline-primary w-50 text-nowrap py-1 fw-medium">Send Enquiry</button>
+    </div>
+  </div>
+</div>
+<div class="col-lg-4 col-sm-6 mb-4 product-col" data-city="chennai" data-sub="passive-harmonic-filter">
+  <div class="card text-dark border overflow-hidden products-list-cards h-100">
+    <div class="d-flex justify-content-center align-items-center border-bottom gridviewimg" style="width:100%;height:200px">
+      <img src="../../frontend/public/default.png" class="img-fluid p-2" alt="Passive Harmonic Filter Panel 400V" style="object-fit:cover;border-radius:4px">
+    </div>
+    <div class="card-body pb-0" style="flex:1">
+      <h5 class="card-title">Passive Harmonic Filter Panel 400V</h5>
+      <p class="card-text small text-muted mb-1">Part No: PHF-P400</p>
+      <p class="card-text"><i class="bx bx-building"></i> Sample Magnetics India</p>
+      <p class="card-text"><i class="bx bx-map"></i> <span class="city-pill">Chennai, Tamil Nadu</span></p>
+    </div>
+    <div class="card-footer d-flex gap-2">
+      <a href="#" class="btn btn-sm btn-orange text-white w-50 text-nowrap py-1 fw-medium orange-hoverbtn d-inline-block pt-2"><span>View</span></a>
+      <button type="button" class="btn btn-sm btn-outline-primary w-50 text-nowrap py-1 fw-medium">Send Enquiry</button>
+    </div>
+  </div>
+</div>
+<div class="col-lg-4 col-sm-6 mb-4 product-col" data-city="delhi" data-sub="harmonic-filter-reactor">
+  <div class="card text-dark border overflow-hidden products-list-cards h-100">
+    <div class="d-flex justify-content-center align-items-center border-bottom gridviewimg" style="width:100%;height:200px">
+      <img src="../../frontend/public/default.png" class="img-fluid p-2" alt="Harmonic Filter Reactor 5% Detuned 25 kVAr" style="object-fit:cover;border-radius:4px">
+    </div>
+    <div class="card-body pb-0" style="flex:1">
+      <h5 class="card-title">Harmonic Filter Reactor 5% Detuned 25 kVAr</h5>
+      <p class="card-text small text-muted mb-1">Part No: HFR-5-25</p>
+      <p class="card-text"><i class="bx bx-building"></i> Sample Magnetics India</p>
+      <p class="card-text"><i class="bx bx-map"></i> <span class="city-pill">Delhi, Delhi</span></p>
+    </div>
+    <div class="card-footer d-flex gap-2">
+      <a href="#" class="btn btn-sm btn-orange text-white w-50 text-nowrap py-1 fw-medium orange-hoverbtn d-inline-block pt-2"><span>View</span></a>
+      <button type="button" class="btn btn-sm btn-outline-primary w-50 text-nowrap py-1 fw-medium">Send Enquiry</button>
+    </div>
+  </div>
+</div>
+<div class="col-lg-4 col-sm-6 mb-4 product-col" data-city="kolkata" data-sub="harmonic-filter-reactor">
+  <div class="card text-dark border overflow-hidden products-list-cards h-100">
+    <div class="d-flex justify-content-center align-items-center border-bottom gridviewimg" style="width:100%;height:200px">
+      <img src="../../frontend/public/default.png" class="img-fluid p-2" alt="Harmonic Filter Reactor 7% Detuned 50 kVAr" style="object-fit:cover;border-radius:4px">
+    </div>
+    <div class="card-body pb-0" style="flex:1">
+      <h5 class="card-title">Harmonic Filter Reactor 7% Detuned 50 kVAr</h5>
+      <p class="card-text small text-muted mb-1">Part No: HFR-7-50</p>
+      <p class="card-text"><i class="bx bx-building"></i> Sample Capacitors Ltd</p>
+      <p class="card-text"><i class="bx bx-map"></i> <span class="city-pill">Kolkata, West Bengal</span></p>
+    </div>
+    <div class="card-footer d-flex gap-2">
+      <a href="#" class="btn btn-sm btn-orange text-white w-50 text-nowrap py-1 fw-medium orange-hoverbtn d-inline-block pt-2"><span>View</span></a>
+      <button type="button" class="btn btn-sm btn-outline-primary w-50 text-nowrap py-1 fw-medium">Send Enquiry</button>
+    </div>
+  </div>
+</div>
+<div class="col-lg-4 col-sm-6 mb-4 product-col" data-city="mumbai" data-sub="harmonic-filter-reactor">
+  <div class="card text-dark border overflow-hidden products-list-cards h-100">
+    <div class="d-flex justify-content-center align-items-center border-bottom gridviewimg" style="width:100%;height:200px">
+      <img src="../../frontend/public/default.png" class="img-fluid p-2" alt="Harmonic Filter Reactor 14% 3-Phase" style="object-fit:cover;border-radius:4px">
+    </div>
+    <div class="card-body pb-0" style="flex:1">
+      <h5 class="card-title">Harmonic Filter Reactor 14% 3-Phase</h5>
+      <p class="card-text small text-muted mb-1">Part No: HFR-14-3P</p>
+      <p class="card-text"><i class="bx bx-building"></i> Sample Electro Controls</p>
+      <p class="card-text"><i class="bx bx-map"></i> <span class="city-pill">Mumbai, Maharashtra</span></p>
+    </div>
+    <div class="card-footer d-flex gap-2">
+      <a href="#" class="btn btn-sm btn-orange text-white w-50 text-nowrap py-1 fw-medium orange-hoverbtn d-inline-block pt-2"><span>View</span></a>
+      <button type="button" class="btn btn-sm btn-outline-primary w-50 text-nowrap py-1 fw-medium">Send Enquiry</button>
+    </div>
+  </div>
+</div>
+<div class="col-lg-4 col-sm-6 mb-4 product-col" data-city="noida" data-sub="ac-dc-filter">
+  <div class="card text-dark border overflow-hidden products-list-cards h-100">
+    <div class="d-flex justify-content-center align-items-center border-bottom gridviewimg" style="width:100%;height:200px">
+      <img src="../../frontend/public/default.png" class="img-fluid p-2" alt="AC/DC Filter Module 48V 30A" style="object-fit:cover;border-radius:4px">
+    </div>
+    <div class="card-body pb-0" style="flex:1">
+      <h5 class="card-title">AC/DC Filter Module 48V 30A</h5>
+      <p class="card-text small text-muted mb-1">Part No: ACDC-48-30</p>
+      <p class="card-text"><i class="bx bx-building"></i> Sample Drives &amp; Automation</p>
+      <p class="card-text"><i class="bx bx-map"></i> <span class="city-pill">Noida, Uttar Pradesh</span></p>
+    </div>
+    <div class="card-footer d-flex gap-2">
+      <a href="#" class="btn btn-sm btn-orange text-white w-50 text-nowrap py-1 fw-medium orange-hoverbtn d-inline-block pt-2"><span>View</span></a>
+      <button type="button" class="btn btn-sm btn-outline-primary w-50 text-nowrap py-1 fw-medium">Send Enquiry</button>
+    </div>
+  </div>
+</div>
+<div class="col-lg-4 col-sm-6 mb-4 product-col" data-city="chennai" data-sub="ac-dc-filter">
+  <div class="card text-dark border overflow-hidden products-list-cards h-100">
+    <div class="d-flex justify-content-center align-items-center border-bottom gridviewimg" style="width:100%;height:200px">
+      <img src="../../frontend/public/default.png" class="img-fluid p-2" alt="AC/DC EMI Filter Single Phase 10A" style="object-fit:cover;border-radius:4px">
+    </div>
+    <div class="card-body pb-0" style="flex:1">
+      <h5 class="card-title">AC/DC EMI Filter Single Phase 10A</h5>
+      <p class="card-text small text-muted mb-1">Part No: ACDC-EMI-10</p>
+      <p class="card-text"><i class="bx bx-building"></i> Sample Magnetics India</p>
+      <p class="card-text"><i class="bx bx-map"></i> <span class="city-pill">Chennai, Tamil Nadu</span></p>
+    </div>
+    <div class="card-footer d-flex gap-2">
+      <a href="#" class="btn btn-sm btn-orange text-white w-50 text-nowrap py-1 fw-medium orange-hoverbtn d-inline-block pt-2"><span>View</span></a>
+      <button type="button" class="btn btn-sm btn-outline-primary w-50 text-nowrap py-1 fw-medium">Send Enquiry</button>
+    </div>
+  </div>
+</div>
+<div class="col-lg-4 col-sm-6 mb-4 product-col" data-city="ahmedabad" data-sub="ac-dc-filter">
+  <div class="card text-dark border overflow-hidden products-list-cards h-100">
+    <div class="d-flex justify-content-center align-items-center border-bottom gridviewimg" style="width:100%;height:200px">
+      <img src="../../frontend/public/default.png" class="img-fluid p-2" alt="AC/DC Line Filter 3-Phase 25A" style="object-fit:cover;border-radius:4px">
+    </div>
+    <div class="card-body pb-0" style="flex:1">
+      <h5 class="card-title">AC/DC Line Filter 3-Phase 25A</h5>
+      <p class="card-text small text-muted mb-1">Part No: ACDC-LF-25</p>
+      <p class="card-text"><i class="bx bx-building"></i> Sample Industrial Solutions</p>
+      <p class="card-text"><i class="bx bx-map"></i> <span class="city-pill">Ahmedabad, Gujarat</span></p>
+    </div>
+    <div class="card-footer d-flex gap-2">
+      <a href="#" class="btn btn-sm btn-orange text-white w-50 text-nowrap py-1 fw-medium orange-hoverbtn d-inline-block pt-2"><span>View</span></a>
+      <button type="button" class="btn btn-sm btn-outline-primary w-50 text-nowrap py-1 fw-medium">Send Enquiry</button>
+    </div>
+  </div>
+</div>
+        <div class="col-12 empty-box d-none" id="empty-box">
+          <p class="mb-2">No products match the selected filters.</p>
+          <button type="button" class="btn btn-sm btn-outline-primary" onclick="document.querySelector('[data-city=all]').click()">Show All India</button>
+        </div>
+      </div></div>
+    </section>
+  </div>
+</div>
+
+
+<footer>
+  <div class="mainFooter"><div class="container-xxl">
+    <div class="row gy-4">
+      <div class="col-md-3 col-sm-4"><p class="fw-semibold mb-1">Developed and Managed by</p>
+        <div class="footer-logo mb-2"><img src="../../frontend/public/footer_new_img.jpeg" alt="ELCINA"></div></div>
+      <div class="col-md-6 pe-lg-5"><div class="electronicpart pe-lg-5">
+        <p class="fw-semibold mb-1">Source India</p>
+        <p class="small mb-0">Electronics sourcing portal connecting buyers with sellers across India.</p></div></div>
+      <div class="col-md-3 col-sm-6"><div class="supportclass"><p class="fw-semibold mb-1">Supporting Associations</p>
+        <div class="supporting-logos"><img src="../../frontend/public/mait.jpg" alt="MAIT" class="mb-1"><img src="../../frontend/public/cimei.png" alt="CIMEI" class="mb-1"></div></div></div>
+    </div>
+    <hr class="border-light opacity-25 my-4">
+    <div class="row gy-4">
+      <div class="col-lg-2 col-sm-5"><p class="footer-section-title">Need Help?</p><ul class="list-unstyled mb-0"><li><a href="#">FAQ</a></li><li><a href="#">Contact Us</a></li></ul></div>
+      <div class="col-md-4 col-sm-5 footer-border"><p class="footer-section-title">Policy</p><ul class="list-unstyled mb-0"><li><a href="#">Terms &amp; Conditions</a></li><li><a href="#">Privacy Policy</a></li></ul></div>
+      <div class="col-lg-2 col-sm-5 footer-border"><p class="footer-section-title">Quick Links</p><ul class="list-unstyled mb-0"><li><a href="#">Subscription Plans</a></li></ul></div>
+      <div class="col-lg-4 col-sm-5 footer-border"><p class="footer-section-title">Contact Us</p><div class="d-flex mb-1"><i class="bx bx-phone me-1"></i><a href="#">+91 00000 00000</a></div></div>
+    </div>
+  </div></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="products-location.js"></script>
+</body>
+</html>

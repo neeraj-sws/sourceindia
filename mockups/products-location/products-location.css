@@ -1,0 +1,217 @@
+/*
+  Mockup-only styles for the Location-wise product display.
+  Everything else (header, footer, cards, buttons, sidebar boxes, sort bar) comes from the
+  site's own CSS: frontend/src/assets/css/style.css and frontend/src/css/home.css.
+  Colours use the site variables (--primary-color, --color-orange, --border-color).
+*/
+
+/* ---------- mockup helper strip (delete when building the real page) ---------- */
+.mockup-note {
+  background: #fff8e1;
+  border-bottom: 1px solid #f1d98a;
+  font-size: 12.5px;
+  padding: 6px 0;
+  color: #5b4a00;
+}
+.mockup-note code { color: #00449C; background: #fff; padding: 1px 6px; border-radius: 4px; }
+.mockup-note a { margin-right: 10px; white-space: nowrap; }
+.mockup-note a.current { font-weight: 700; text-decoration: none; color: #1F2020; }
+
+/* ---------- results heading ---------- */
+.results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+.results-head h1 { font-size: 1.35rem; margin: 0; color: var(--dark-color); font-weight: 500; }
+.results-head h1 em { color: var(--primary-color); font-style: normal; font-weight: 600; }
+.results-head .count { color: var(--secondary-color); font-size: 13px; }
+
+/* ---------- 1. City filter bar (NEW) ---------- */
+.city-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--box-shadow);
+  padding: 0 8px 0 14px;
+  margin-bottom: 16px;
+}
+.city-bar .city-label {
+  font-weight: 600;
+  color: var(--dark-color);
+  white-space: nowrap;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.city-bar .city-label i { color: var(--color-orange); font-size: 18px; }
+.city-scroller { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
+.city-tabs {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  flex: 1 1 auto;
+}
+.city-tabs::-webkit-scrollbar { display: none; }
+.city-tabs button {
+  border: 0;
+  background: transparent;
+  padding: 14px 14px 12px;
+  font-size: 14px;
+  color: var(--light-text);
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.city-tabs button:hover { color: var(--primary-color); background: #f3f7fd; }
+.city-tabs button.active {
+  color: var(--primary-color);
+  font-weight: 600;
+  border-bottom-color: var(--color-orange);
+}
+.city-arrow {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: #fff;
+  color: var(--primary-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.city-arrow:hover { background: var(--primary-color); color: #fff; }
+
+/* ---------- 2. "Explore by Products" sub-category cards (NEW, parent search only) ---------- */
+.explore-box {
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--box-shadow);
+  padding: 12px 14px 14px;
+  margin-bottom: 16px;
+}
+.explore-box h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dark-color);
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.explore-box h2 a { font-size: 13px; font-weight: 500; }
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.explore-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  color: var(--dark-color);
+  text-decoration: none;
+  min-height: 64px;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.explore-card:hover {
+  border-color: var(--primary-color);
+  box-shadow: 0 4px 12px rgba(0, 68, 156, .12);
+  transform: translateY(-1px);
+  color: var(--primary-color);
+}
+.explore-card img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  flex: 0 0 46px;
+  border-radius: 6px;
+  background: #f3f5f9;
+}
+.explore-card span { font-size: 13px; line-height: 1.25; font-weight: 500; }
+
+/* ---------- 3. Sidebar: related sub-categories (NEW) ---------- */
+.subcat-list { max-height: 330px; overflow-y: auto; margin: 0; padding: 0 6px; list-style: none; }
+.subcat-list li + li { border-top: 1px solid #f0f1f3; }
+.subcat-list a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  color: var(--dark-color);
+  text-decoration: none;
+  font-size: 13.5px;
+  border-radius: 6px;
+}
+.subcat-list a img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #f3f5f9;
+  flex: 0 0 38px;
+}
+.subcat-list a .name { flex: 1 1 auto; line-height: 1.25; }
+.subcat-list a .num { color: var(--secondary-color); font-size: 12px; }
+.subcat-list a:hover { background: #f3f7fd; color: var(--primary-color); }
+.subcat-list a.active {
+  background: #eaf1fb;
+  color: var(--primary-color);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--color-orange);
+}
+.subcat-parent-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  padding: 6px 12px 8px;
+  color: var(--primary-color);
+  text-decoration: none;
+}
+
+/* ---------- active filter chips ---------- */
+.chip-row .badge { font-weight: 500; font-size: 12.5px; padding: 6px 9px; }
+.chip-row .badge button { background: transparent; border: 0; color: #fff; margin-left: 8px; padding: 0; line-height: 1; font-size: 15px; opacity: .85; }
+.chip-row .badge button:hover { opacity: 1; }
+
+/* ---------- product card extras ---------- */
+.card .city-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--primary-color);
+  background: #eaf1fb;
+  border-radius: 20px;
+  padding: 2px 9px;
+}
+.empty-box { text-align: center; padding: 40px 10px; color: var(--secondary-color); }
+
+@media (max-width: 1199px) {
+  .explore-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .explore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .city-bar { padding-left: 10px; }
+  .city-bar .city-label span { display: none; }
+  .subcat-list { max-height: 220px; }
+}
