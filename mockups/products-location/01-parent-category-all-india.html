@@ -92,7 +92,12 @@
 
       
 <div class="city-bar" aria-label="Filter by city">
-  <div class="city-label"><i class="bx bx-map-pin"></i><span>Filter by City</span></div>
+  <div class="city-label">Location</div>
+  <div class="city-search">
+    <input type="text" class="form-control" id="city-search" placeholder="Search City" autocomplete="off" aria-label="Search City">
+    <i class="bx bx-search"></i>
+    <ul class="city-suggest d-none" id="city-suggest"></ul>
+  </div>
   <div class="city-scroller">
     <button type="button" class="city-arrow me-1" id="city-prev" aria-label="Previous cities"><i class="bx bx-chevron-left"></i></button>
     <div class="city-tabs" role="tablist"><button type="button" data-city="all" class="active">All India</button><button type="button" data-city="delhi" class="">Delhi</button><button type="button" data-city="noida" class="">Noida</button><button type="button" data-city="mumbai" class="">Mumbai</button><button type="button" data-city="chennai" class="">Chennai</button><button type="button" data-city="kolkata" class="">Kolkata</button><button type="button" data-city="ahmedabad" class="">Ahmedabad</button><button type="button" data-city="pune" class="">Pune</button><button type="button" data-city="bengaluru" class="">Bengaluru</button><button type="button" data-city="hyderabad" class="">Hyderabad</button><button type="button" data-city="gurugram" class="">Gurugram</button><button type="button" data-city="thane" class="">Thane</button><button type="button" data-city="chandigarh" class="">Chandigarh</button></div>

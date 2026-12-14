@@ -72,3 +72,10 @@ Registration and Company Edit city field mandatory.
 3. **City in URL:** `city=delhi` (readable, matched on city name) or `city=<city id>`. The mockup uses the name.
 4. **Sub category images:** a few Item Sub Categories may have no image; the cards then need the default image.
 5. **Counts in the sidebar:** All India counts, or counts for the selected city. The mockup shows All India; the notes above assume city-aware counts.
+
+## Update: "Location | Search City" box
+City bar ke left me `Location [Search City]` input add kiya gaya hai (ExportersIndia jaisa). Type karne par matching cities ki suggestion list aati hai (max 8, "No city found" agar match na ho). City pick karne par:
+- agar tab already hai to wahi active hota hai, nahi to nayi tab add ho jati hai (jaise Jaipur),
+- category/sub-category chips same rehte hain, sirf `city=` URL param badalta hai,
+- "All India" par input clear ho jata hai.
+Real implementation me suggestions `/location/cities/:state_id` (ya seller-cities distinct list API) se aayenge — iska effort ~0.5 din extra.
