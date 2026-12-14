@@ -9,6 +9,7 @@ site's own CSS, logo and images are loaded from `frontend/`).
 | `01b-parent-category-delhi.html` | Same parent category, city = Delhi | `/products?icat=83&city=delhi` |
 | `02-sub-category-all-india.html` | Sub category search, All India | `/products?icat=83&isub=1343` |
 | `03-sub-category-mumbai.html` | Sub category + Mumbai | `/products?icat=83&isub=1345&city=mumbai` |
+| `04-parent-many-sub-categories.html` | SAMPLE parent with 8 sub categories: cards show the first 5 plus a "View all 8" link, sidebar lists all 8 | `/products?icat=900` (sample id) |
 
 The city tabs in every page work (click one: products filter, the category chips stay, the URL text at the top
 changes). That is only to show the intended behaviour; the real page does it with React state.
@@ -43,8 +44,8 @@ The only new parameter is `city`.
 | 1 | City tabs bar (All India default, scroll arrows) | `.city-bar` | Frontend component, `city` in the URL |
 | 2 | City filter in the products API | (backend) | `city` param in `getAllProducts` on `Users.city`, next to `user_state` |
 | 3 | City list for the tabs, with product counts for the current category | (backend) | New endpoint or extension of `/location`: cities of approved sellers that have products in the selected Item Category or Item Sub Category |
-| 4 | "Explore by Products" cards, first 5 sub categories (parent search only) | `.explore-box` | Item Sub Categories of the Item Category, with image and product count (existing item sub category API plus count) |
-| 5 | Sidebar "Related Category": all sub categories of the parent, with images and counts, active one highlighted | `.subcat-list` | Same list as #4, no limit |
+| 4 | "Explore by Products" cards, first 5 sub categories with image and product count, and a "View all n" link when there are more than 5 (parent search only) | `.explore-box` | Item Sub Categories of the Item Category, with image and product count (existing item sub category API plus count) |
+| 5 | Sidebar "Sub Categories": an "All <parent>" entry (total count, selected on parent search) followed by all sub categories with images and counts, active one highlighted; the list scrolls | `.subcat-list` | Same list as #4, no limit, plus the parent total |
 | 6 | Mode switch: parent search shows cards + all products; sub category search hides cards, shows siblings and only its products | page logic | Decide mode from `isub` in the URL |
 | 7 | Filters stay together: changing city keeps category and the other way round | page logic | Keep one filter state; changing one value must not clear the others, reset page/scroll to 1 |
 | 8 | Counts that follow the city (sidebar numbers, tab counts) | page logic | Count queries take the city into account |
