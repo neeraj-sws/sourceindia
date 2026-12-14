@@ -79,3 +79,6 @@ City bar ke left me `Location [Search City]` input add kiya gaya hai (ExportersI
 - category/sub-category chips same rehte hain, sirf `city=` URL param badalta hai,
 - "All India" par input clear ho jata hai.
 Real implementation me suggestions `/location/cities/:state_id` (ya seller-cities distinct list API) se aayenge — iska effort ~0.5 din extra.
+
+## Update: sub-category ordering
+"Explore by Products" ke pehle 5 cards aur sidebar list dono ek hi order me: **jin sub-categories me products zyada hain wo pehle** (barabari par naam A-Z). Real API me ye `ORDER BY product_count DESC, name ASC` hoga (count already sidebar ke liye nikalna hai, extra query nahi).
