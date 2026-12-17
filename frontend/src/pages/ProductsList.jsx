@@ -7,7 +7,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import EnquiryForm from "./EnquiryForm";
 import ProductsCityBar from "../components/ProductsCityBar";
-import { ExploreByProducts, RelatedCategoryList, EXPLORE_CARD_LIMIT } from "../components/ProductsExploreSubCategories";
+import { ExploreByProducts, RelatedCategoryList } from "../components/ProductsExploreSubCategories";
 
 // Sidebar filters and sort kept in the URL (?cat=1,2&state=5&sort=newest) so Back, refresh and
 // shared links show the same list.
@@ -804,14 +804,9 @@ const ProductsList = () => {
   const isSubCategorySearch = singleItemCategoryId !== null && selectedItemSubCategories.length > 0;
   const subCategoriesWithProducts = subCategoryCounts.filter((sub) => sub.product_count > 0);
   const exploreCards = isParentSearch ? subCategoriesWithProducts : [];
-  // Cards already show the first 5, so the sidebar gets the rest; with 5 or fewer it lists them all.
-  // A city without products for this category keeps the list (counts 0) so the visitor can still move around.
-  const parentSidebarSubs = subCategoriesWithProducts.length ? subCategoriesWithProducts : subCategoryCounts;
-  const relatedItems = isParentSearch
-    ? (parentSidebarSubs.length > EXPLORE_CARD_LIMIT && subCategoriesWithProducts.length ? parentSidebarSubs.slice(EXPLORE_CARD_LIMIT) : parentSidebarSubs)
-    : isSubCategorySearch
-      ? (subCategoriesWithProducts.length ? subCategoryCounts.filter((sub) => sub.product_count > 0 || selectedItemSubCategories.map(Number).includes(Number(sub.id))) : subCategoryCounts)
-      : [];
+  // Requirement: the sidebar lists ALL Item Sub Categories of the Item Category (parent search) or all siblings (sub search).
+  // Ones with products come first (the API sorts by count); a city without products keeps the full list with count 0.
+  const relatedItems = (isParentSearch || isSubCategorySearch) ? subCategoryCounts : [];
   const selectItemSubCategory = (sub) => setSelectedItemSubCategories([sub.id]);
   const parentCategoryName = itemCategories.find((el) => Number(el.id) === singleItemCategoryId)?.name || "Products";
 
