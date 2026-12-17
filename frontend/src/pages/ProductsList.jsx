@@ -1651,14 +1651,15 @@ const ProductsList = () => {
                     <i className="bx bx-filter-alt pe-2"></i> Filters
                   </button>
                 </div>
-                <div className="d-lg-flex d-none gap-2 align-items-center">
+                <div className="d-flex gap-2 align-items-center view-toggle">
                   <button
                     className={`btn btn-sm text-nowrap ${isListView ? "btn-orange" : "btn-outline-white text-white"
                       }`}
                     style={{ padding: "0.188rem 0.625rem" }}
                     onClick={() => setIsListView(true)}
+                    aria-label="List View" title="List View"
                   >
-                    <i className="bx bx-list-ul me-2"></i> List View
+                    <i className="bx bx-list-ul me-md-2"></i><span className="d-none d-md-inline">List View</span>
                   </button>
 
                   <button
@@ -1666,8 +1667,9 @@ const ProductsList = () => {
                       }`}
                     style={{ padding: "0.188rem 0.625rem" }}
                     onClick={() => setIsListView(false)}
+                    aria-label="Grid View" title="Grid View"
                   >
-                    <i className="bx bx-grid-alt me-2"></i> Grid View
+                    <i className="bx bx-grid-alt me-md-2"></i><span className="d-none d-md-inline">Grid View</span>
                   </button>
                 </div>
               </div>
