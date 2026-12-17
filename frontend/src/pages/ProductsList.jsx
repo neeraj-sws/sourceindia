@@ -787,12 +787,14 @@ const ProductsList = () => {
 
   // Item Sub Categories of the chosen Item Category with product counts (follows the city).
   // Feeds "Explore by Products" (first 5) and the sidebar "Related Category" list.
-  const singleItemCategoryId = selectedItemCategories.length === 1 ? Number(selectedItemCategories[0]) : null;
+  const itemCategoryIds = selectedItemCategories.map(Number).filter((n) => Number.isInteger(n) && n > 0);
+  const singleItemCategoryId = itemCategoryIds.length === 1 ? itemCategoryIds[0] : null;
   const cityKey = selectedCities.join(",");
   // No Item Category chosen yet but the search text matches one: its Item Sub Categories still fill the sidebar.
   const searchRelatedId = (selectedItemCategories.length === 0 && selectedItemSubCategories.length === 0
     && searchTerm.trim().length >= 2) ? searchMatchedItemCategoryId : null;
-  const countsItemCategoryId = singleItemCategoryId || searchRelatedId;
+  // One or more Item Categories (comma separated id list) whose Item Sub Categories fill the cards and the sidebar
+  const countsItemCategoryId = itemCategoryIds.length ? itemCategoryIds.join(",") : (searchRelatedId ? String(searchRelatedId) : null);
   // Plain page (no Item Category / Item Sub Category / search text): list every Item Sub Category that has products.
   const allRelatedMode = !countsItemCategoryId && selectedItemCategories.length === 0
     && selectedItemSubCategories.length === 0 && searchTerm.trim().length === 0;
@@ -829,8 +831,8 @@ const ProductsList = () => {
   };
 
   // parent search = one Item Category, no Item Sub Category; sub category search = Item Sub Category chosen
-  const isParentSearch = singleItemCategoryId !== null && selectedItemSubCategories.length === 0;
-  const isSubCategorySearch = singleItemCategoryId !== null && selectedItemSubCategories.length > 0;
+  const isParentSearch = itemCategoryIds.length > 0 && selectedItemSubCategories.length === 0;
+  const isSubCategorySearch = itemCategoryIds.length > 0 && selectedItemSubCategories.length > 0;
   const subCategoriesWithProducts = subCategoryCounts.filter((sub) => sub.product_count > 0);
   const exploreCards = isParentSearch ? subCategoriesWithProducts : [];
   // Requirement: the sidebar lists ALL Item Sub Categories of the Item Category (parent search) or all siblings (sub search).
@@ -850,9 +852,9 @@ const ProductsList = () => {
     }
     setSelectedItemSubCategories([sub.id]);
   };
-  const parentCategoryName = itemCategories.find((el) => Number(el.id) === singleItemCategoryId)?.name
-    || (countsItemCategoryId && ((Number(suggestedItemCategory?.id) === countsItemCategoryId && suggestedItemCategory?.name)
-      || suggestedItemSubCategories.find((el) => Number(el.item_category_id) === countsItemCategoryId)?.item_category_name))
+  const parentCategoryName = (itemCategoryIds.map((id) => itemCategories.find((el) => Number(el.id) === id)?.name).filter(Boolean).join(" / ") || null)
+    || (countsItemCategoryId && ((String(suggestedItemCategory?.id) === countsItemCategoryId && suggestedItemCategory?.name)
+      || suggestedItemSubCategories.find((el) => String(el.item_category_id) === countsItemCategoryId)?.item_category_name))
     || "Products";
 
   // Server-side search, so no need to filter client-side
@@ -1400,7 +1402,7 @@ const ProductsList = () => {
                 <i className="bx bx-filter-alt pe-2"></i> Filters
               </button>
             </div>
-            {singleItemCategoryId !== null && (
+            {itemCategoryIds.length > 0 && (
               <div className="results-head">
                 <h1>
                   Showing results for{" "}
