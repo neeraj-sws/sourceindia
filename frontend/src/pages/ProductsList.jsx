@@ -847,9 +847,11 @@ const ProductsList = () => {
   const isSubCategorySearch = itemCategoryIds.length > 0 && selectedItemSubCategories.length > 0;
   const subCategoriesWithProducts = subCategoryCounts.filter((sub) => sub.product_count > 0);
   const exploreCards = isParentSearch ? subCategoriesWithProducts : [];
-  // Requirement: the sidebar lists ALL Item Sub Categories of the Item Category (parent search) or all siblings (sub search).
-  // Ones with products come first (the API sorts by count); a city without products keeps the full list with count 0.
-  const relatedItems = (isParentSearch || isSubCategorySearch || searchRelatedId || allRelatedMode) ? subCategoryCounts : [];
+  // The sidebar lists the Item Sub Categories of the Item Category (parent search) or all siblings (sub search) that have
+  // products (most first). Ones with 0 products are never shown; the chosen one stays visible in the Filter chips.
+  const relatedItems = (isParentSearch || isSubCategorySearch || searchRelatedId || allRelatedMode)
+    ? subCategoryCounts.filter((sub) => Number(sub.product_count) > 0)
+    : [];
   const selectItemSubCategory = (sub) => {
     scrollToResults();
     // From a text search: choosing a sub category also pins its Item Category, like the Suggested chips do.
