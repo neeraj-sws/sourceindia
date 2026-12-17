@@ -90,3 +90,7 @@ Explore by Products me pehli 5 sub-categories (parent search). Sidebar ka **Rela
 - Sub-category search (cards nahi): sidebar me saari sibling sub-categories, active highlighted.
 
 Note: dono jagah (cards + sidebar) sirf **Item Sub Category** (`item_subcategory`) aati hai, koi aur level (sibling item category) nahi.
+
+## Real implementation (branch `khushboo-location-products-17-12-2026`)
+Backend: `GET /products?user_city=` (getAllProducts), `GET /location/product-cities` (city tabs + Search City, `ids`/`q`/`limit`), `GET /item_sub_category/with-counts` (Item Sub Categories + counts, most products first), start-up indexes (`utils/locationIndexes.js`).
+Frontend: `components/ProductsCityBar.jsx`, `components/ProductsExploreSubCategories.jsx` (Explore cards + Related Category), `css/products-location.css`, wired in `pages/ProductsList.jsx` (`city` URL param, `selectedCities` state).

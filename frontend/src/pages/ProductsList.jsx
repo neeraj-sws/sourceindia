@@ -6,10 +6,12 @@ const ImageWithFallback = lazy(() => import('../admin/common/ImageWithFallback')
 import { Link, useSearchParams } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import EnquiryForm from "./EnquiryForm";
+import ProductsCityBar from "../components/ProductsCityBar";
+import { ExploreByProducts, RelatedCategoryList, EXPLORE_CARD_LIMIT } from "../components/ProductsExploreSubCategories";
 
 // Sidebar filters and sort kept in the URL (?cat=1,2&state=5&sort=newest) so Back, refresh and
 // shared links show the same list.
-const URL_FILTER_KEYS = ["cat", "sub", "icat", "isub", "state", "company", "sort"];
+const URL_FILTER_KEYS = ["cat", "sub", "icat", "isub", "state", "city", "company", "sort"];
 const parseIdList = (value) => String(value || "")
   .split(",")
   .map(Number)
@@ -110,6 +112,9 @@ const ProductsList = () => {
   const [states, setStates] = useState([]);
   const [selectedStates, setSelectedStates] = useState([]);
   const [statesSearchTerm, setStatesSearchTerm] = useState("");
+  const [selectedCities, setSelectedCities] = useState([]);
+  const [cityNames, setCityNames] = useState({});
+  const [subCategoryCounts, setSubCategoryCounts] = useState([]);
   const [companies, setCompanies] = useState([]);
   const [selectedCompanies, setSelectedCompanies] = useState([]);
   const [companiesSearchTerm, setCompaniesSearchTerm] = useState("");
@@ -170,6 +175,7 @@ const ProductsList = () => {
         setSelectedItemSubCategories(parseIdList(queryParams.get("isub")));
         setSelectedItems([]);
         setSelectedStates(parseIdList(queryParams.get("state")));
+        setSelectedCities(parseIdList(queryParams.get("city")).slice(0, 1));
         setSelectedCompanies(parseIdList(queryParams.get("company")));
         const sort = queryParams.get("sort") || "";
         setSortBy(["a_to_z", "z_to_a", "newest"].includes(sort) ? sort : "");
@@ -195,6 +201,7 @@ const ProductsList = () => {
       setSelectedItemSubCategories([]);
       setSelectedItems([]);
       setSelectedStates([]);
+      setSelectedCities([]);
       setSelectedCompanies([]);
       setFiltersReady(true); // no URL filters
       return;
@@ -218,6 +225,7 @@ const ProductsList = () => {
         );
         setSelectedItems(data.item_id ? [data.item_id] : []);
         setSelectedStates([]);
+        setSelectedCities(parseIdList(queryParams.get("city")).slice(0, 1));
         setSelectedCompanies([]);
       } catch (err) {
         console.error(err);
@@ -583,6 +591,9 @@ const ProductsList = () => {
       if (selectedStates.length > 0) {
         url += `&user_state=${selectedStates.join(",")}`;
       }
+      if (selectedCities.length > 0) {
+        url += `&user_city=${selectedCities.join(",")}`;
+      }
       if (selectedCompanies.length > 0) {
         url += `&company_id=${selectedCompanies.join(",")}`;
       }
@@ -641,6 +652,7 @@ const ProductsList = () => {
     selectedItemSubCategories,
     selectedItems,
     selectedStates,
+    selectedCities,
     selectedCompanies,
     sortBy,
   ]);
@@ -660,6 +672,7 @@ const ProductsList = () => {
     selectedItemSubCategories,
     selectedItems,
     selectedStates,
+    selectedCities,
     selectedCompanies,
     sortBy,
     searchTerm // <-- add searchTerm here
@@ -679,6 +692,7 @@ const ProductsList = () => {
     setList("icat", selectedItemCategories);
     setList("isub", selectedItemSubCategories);
     setList("state", selectedStates);
+    setList("city", selectedCities);
     setList("company", selectedCompanies);
     if (sortBy) params.set("sort", sortBy);
 
@@ -693,7 +707,7 @@ const ProductsList = () => {
       window.history.replaceState(window.history.state, "", next);
     }
   }, [filtersReady, selectedCategories, selectedSubCategories, selectedItemCategories, selectedItemSubCategories,
-    selectedStates, selectedCompanies, sortBy, searchTerm]);
+    selectedStates, selectedCities, selectedCompanies, sortBy, searchTerm]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -757,12 +771,54 @@ const ProductsList = () => {
     );
   };
 
+  // Item Sub Categories of the chosen Item Category with product counts (follows the city).
+  // Feeds "Explore by Products" (first 5) and the sidebar "Related Category" list.
+  const singleItemCategoryId = selectedItemCategories.length === 1 ? Number(selectedItemCategories[0]) : null;
+  const cityKey = selectedCities.join(",");
+  useEffect(() => {
+    if (!singleItemCategoryId) { setSubCategoryCounts([]); return undefined; }
+    let cancelled = false;
+    axios
+      .get(`${API_BASE_URL}/item_sub_category/with-counts`, {
+        params: { item_category_id: singleItemCategoryId, ...(cityKey ? { user_city: cityKey } : {}) },
+      })
+      .then((res) => { if (!cancelled) setSubCategoryCounts(Array.isArray(res.data) ? res.data : []); })
+      .catch(() => { if (!cancelled) setSubCategoryCounts([]); });
+    return () => { cancelled = true; };
+  }, [singleItemCategoryId, cityKey]);
+
+  const handleCitySelect = (city) => {
+    if (city) {
+      setCityNames((prev) => ({ ...prev, [city.id]: city.name }));
+      setSelectedCities([city.id]);
+    } else {
+      setSelectedCities([]);
+    }
+  };
+  const handleCityLoaded = (city) => {
+    setCityNames((prev) => (prev[city.id] === city.name ? prev : { ...prev, [city.id]: city.name }));
+  };
+
+  // parent search = one Item Category, no Item Sub Category; sub category search = Item Sub Category chosen
+  const isParentSearch = singleItemCategoryId !== null && selectedItemSubCategories.length === 0;
+  const isSubCategorySearch = singleItemCategoryId !== null && selectedItemSubCategories.length > 0;
+  const subCategoriesWithProducts = subCategoryCounts.filter((sub) => sub.product_count > 0);
+  const exploreCards = isParentSearch ? subCategoriesWithProducts : [];
+  // Cards already show the first 5, so the sidebar gets the rest; with 5 or fewer it lists them all.
+  const relatedItems = isParentSearch
+    ? (subCategoriesWithProducts.length > EXPLORE_CARD_LIMIT ? subCategoriesWithProducts.slice(EXPLORE_CARD_LIMIT) : subCategoriesWithProducts)
+    : isSubCategorySearch
+      ? subCategoryCounts.filter((sub) => sub.product_count > 0 || selectedItemSubCategories.map(Number).includes(Number(sub.id)))
+      : [];
+  const selectItemSubCategory = (sub) => setSelectedItemSubCategories([sub.id]);
+  const parentCategoryName = itemCategories.find((el) => Number(el.id) === singleItemCategoryId)?.name || "Products";
+
   // Server-side search, so no need to filter client-side
   const filteredProducts = productsData;
 
   const hasActiveFilters = selectedCategories.length > 0 || selectedSubCategories.length > 0
     || selectedItemCategories.length > 0 || selectedItemSubCategories.length > 0 || selectedItems.length > 0
-    || selectedStates.length > 0 || selectedCompanies.length > 0;
+    || selectedStates.length > 0 || selectedCities.length > 0 || selectedCompanies.length > 0;
 
   const clearAllFilters = () => {
     setSelectedCategories([]);
@@ -771,6 +827,7 @@ const ProductsList = () => {
     setSelectedItemSubCategories([]);
     setSelectedItems([]);
     setSelectedStates([]);
+    setSelectedCities([]);
     setSelectedCompanies([]);
     setItemCategoryChipActive(false);
   };
@@ -884,6 +941,15 @@ const ProductsList = () => {
                   &times;
                 </button>
               </div>
+              <RelatedCategoryList
+                parentName={parentCategoryName}
+                parentTotal={isParentSearch ? productsTotal : null}
+                items={relatedItems}
+                selectedIds={selectedItemSubCategories}
+                parentActive={isParentSearch}
+                onSelectAll={() => setSelectedItemSubCategories([])}
+                onSelect={selectItemSubCategory}
+              />
               <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
                 <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
                   Product Title
@@ -1292,6 +1358,24 @@ const ProductsList = () => {
                 <i className="bx bx-filter-alt pe-2"></i> Filters
               </button>
             </div>
+            <ProductsCityBar
+              selectedCityId={selectedCities[0] || null}
+              filters={{
+                category: selectedCategories,
+                subCategory: selectedSubCategories,
+                itemCategory: selectedItemCategories,
+                itemSubCategory: selectedItemSubCategories,
+              }}
+              onSelect={handleCitySelect}
+              onCityLoaded={handleCityLoaded}
+            />
+            {isParentSearch && (
+              <ExploreByProducts
+                items={exploreCards}
+                total={exploreCards.length}
+                onSelect={selectItemSubCategory}
+              />
+            )}
             <div className="d-sm-flex align-items-center justify-content-between mb-2 primary-color-bg px-3 py-2 rounded-2 text-white">
               <div className="d-flex mobileblock mb-0">
                 <strong className="text-nowrap me-1">Sort By :</strong>
@@ -1506,6 +1590,7 @@ const ProductsList = () => {
               selectedItemSubCategories.length > 0 ||
               selectedItems.length > 0 ||
               selectedStates.length > 0 ||
+              selectedCities.length > 0 ||
               selectedCompanies.length > 0) && (
                 <div className="mb-3 border px-3 py-2 bg-white rounded-2">
                   <strong className="pb-2">Filter:</strong>
@@ -1572,6 +1657,17 @@ const ProductsList = () => {
                           <button
                             onClick={() => handleStatesCheckboxChange(id)}
                             className="btn-close btn-close-white ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+                      {selectedCities.map(id => (
+                        <span key={`city-${id}`} className="badge bg-warning text-dark d-flex align-items-center">
+                          <i className="bx bx-map me-1" />{cityNames[id] || "City"}
+                          <button
+                            onClick={() => setSelectedCities([])}
+                            className="btn-close ms-2"
                             style={{ fontSize: '0.6em' }}
                             aria-label="Remove"
                           />
