@@ -1117,7 +1117,7 @@ exports.getAllProductsold = async (req, res) => {
         {
           model: Users,
           as: 'Users',
-          attributes: ['id', 'fname', 'lname', 'state'],
+          attributes: ['id', 'fname', 'lname', 'state', 'city'],
           where: Object.keys(userWhereClause).length ? userWhereClause : undefined,
           include: [{ model: States, as: 'state_data', attributes: ['id', 'name'] }]
         }
@@ -1249,7 +1249,7 @@ exports.getAllProducts = async (req, res) => {
     const limit = req.query.limit ? parseInt(req.query.limit) : null;
     const page = req.query.page ? parseInt(req.query.page) : null;
     const offset = limit && page ? (page - 1) * limit : null;
-    const { user_state, sort_by, title, category, sub_category, company_id, is_delete, status, is_approve,
+    const { user_state, user_city, sort_by, title, category, sub_category, company_id, is_delete, status, is_approve,
       item_category_id, item_subcategory_id, item_id, search, keyword_ids, is_front } = req.query;
     let order = [['id', 'ASC']];
     if (sort_by === 'newest') order = [['created_at', 'DESC']];
@@ -1394,6 +1394,11 @@ exports.getAllProducts = async (req, res) => {
     if (user_state) {
       const stateIds = parseCsv(user_state);
       userWhereClause.state = { [Op.in]: stateIds };
+    }
+    // Location tabs on the website: only sellers registered in the chosen city (users.city holds the city id).
+    if (user_city) {
+      const cityIds = parseCsv(user_city);
+      if (cityIds.length) userWhereClause.city = { [Op.in]: cityIds };
     }
     if (is_front) {
       userWhereClause.is_approve = 1;
