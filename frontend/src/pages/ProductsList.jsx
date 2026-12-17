@@ -1801,7 +1801,9 @@ const ProductsList = () => {
                           </p>
                           <p className="card-text">
                             <i className="bx bx-map" />{" "}
-                            {[product.city_name, product.state_name].filter((v, i, a) => v && a.indexOf(v) === i).join(", ")}
+                            <span className="city-pill">
+                              {[product.city_name, product.state_name].filter((v, i, a) => v && a.indexOf(v) === i).join(", ")}
+                            </span>
                           </p>
 
                           {isListView ? (
