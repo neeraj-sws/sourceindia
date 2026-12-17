@@ -158,9 +158,10 @@ exports.getStatesByCountry = async (req, res) => {
 // Optional filters keep the counts in step with the category the visitor is on:
 //   category_ids, subcategory_ids, item_category_ids, item_subcategory_ids (comma separated)
 //   q (city name contains), limit (default 15, max 100)
+//   ids (comma separated city ids that must always be in the answer, even with 0 products, e.g. the city in the URL)
 exports.getProductCities = async (req, res) => {
   try {
-    const { category_ids, subcategory_ids, item_category_ids, item_subcategory_ids, q } = req.query;
+    const { category_ids, subcategory_ids, item_category_ids, item_subcategory_ids, q, ids } = req.query;
     const csv = (value) => String(value).split(',').map((v) => v.trim()).filter(Boolean);
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 15, 1), 100);
 
@@ -191,32 +192,37 @@ exports.getProductCities = async (req, res) => {
       group: ['Users.city'],
       raw: true,
     });
-    if (!counts.length) return res.json([]);
+    const pinnedIds = ids ? csv(ids).filter((id) => /^\d+$/.test(id)) : [];
+    if (!counts.length && !pinnedIds.length) return res.json([]);
 
     const countByCity = {};
     counts.forEach((row) => { countByCity[String(row.city_id)] = parseInt(row.count, 10); });
 
     const cityRows = await Cities.findAll({
       where: {
-        id: { [Op.in]: Object.keys(countByCity).filter((id) => /^\d+$/.test(id)) },
+        id: { [Op.in]: [...new Set([...Object.keys(countByCity).filter((id) => /^\d+$/.test(id)), ...pinnedIds])] },
         ...(q && String(q).trim() ? { name: { [Op.like]: `%${String(q).trim()}%` } } : {}),
       },
       include: [{ model: States, as: 'States', attributes: ['id', 'name'], required: false }],
     });
 
-    const result = cityRows
-      .map((city) => {
-        const row = city.toJSON();
-        return {
-          id: row.id,
-          name: row.name,
-          state_id: row.state_id,
-          state_name: row.States?.name || null,
-          product_count: countByCity[String(row.id)] || 0,
-        };
-      })
-      .sort((a, b) => b.product_count - a.product_count || a.name.localeCompare(b.name))
-      .slice(0, limit);
+    const pinnedSet = new Set(pinnedIds);
+    const toRow = (city) => {
+      const row = city.toJSON();
+      return {
+        id: row.id,
+        name: row.name,
+        state_id: row.state_id,
+        state_name: row.States?.name || null,
+        product_count: countByCity[String(row.id)] || 0,
+      };
+    };
+    const sorted = cityRows.map(toRow)
+      .sort((a, b) => b.product_count - a.product_count || a.name.localeCompare(b.name));
+    const top = sorted.filter((c) => !pinnedSet.has(String(c.id))).slice(0, limit);
+    const pinned = sorted.filter((c) => pinnedSet.has(String(c.id)));
+    // top cities first, then the pinned city (the one in the URL) so it is always in the answer, once
+    const result = [...top, ...pinned];
 
     res.json(result);
   } catch (err) {
