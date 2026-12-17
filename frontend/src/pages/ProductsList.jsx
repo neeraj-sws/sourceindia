@@ -997,7 +997,7 @@ const ProductsList = () => {
                   />
                 </div>
               </div>
-              <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
+              <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside d-none">
                 <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
                   Category
                 </h3>
@@ -1321,7 +1321,7 @@ const ProductsList = () => {
                   </div>
                 </div>
               </div>
-              <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
+              <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside d-none">
                 <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
                   Companies
                 </h3>
