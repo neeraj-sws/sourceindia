@@ -1046,7 +1046,7 @@ const ProductsList = () => {
               </div>
               {filteredSubCategories.length > 0 && (
                 <>
-                  <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
+                  <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside d-none">
                     <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
                       Sub Category
                     </h3>
@@ -1102,7 +1102,7 @@ const ProductsList = () => {
               )}
               {/* Item Category Filter */}
               {itemCategories.length > 0 && (
-                <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
+                <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside d-none">
                   <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
                     Item Category
                   </h3>
@@ -1161,7 +1161,7 @@ const ProductsList = () => {
 
               {/* Item Sub Category Filter */}
               {itemSubCategories.length > 0 && (
-                <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
+                <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside d-none">
                   <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
                     Item Sub Category
                   </h3>
