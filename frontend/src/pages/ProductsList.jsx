@@ -78,6 +78,9 @@ const ProductsList = () => {
   const [productsData, setProductsData] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [searchInput, setSearchInput] = useState("");
+  // true once the visitor types in the sidebar "Product Title" box: then the text is a title filter that works together
+  // with every other filter (also with a chosen Item Sub Category). Reset by a new search from the header / URL.
+  const [titleTyped, setTitleTyped] = useState(false);
   const [, setResolvedKeywordIds] = useState([]);
   const [suggestedItemSubCategories, setSuggestedItemSubCategories] = useState([]);
   // Item Category of an Item Category keyword search, offered as an "All <name>" chip.
@@ -149,6 +152,7 @@ const ProductsList = () => {
 
     setSearchTerm(searchValue);
     setSearchInput(searchValue);
+    setTitleTyped(false);
 
     // Prevent stale suggestion filter from previous search term.
     setSelectedItemSubCategories([]);
@@ -561,7 +565,9 @@ const ProductsList = () => {
     }
     try {
       let url = `${API_BASE_URL}/products?is_delete=0&status=1&is_approve=1&is_front=1&limit=15&page=${pageNumber}`;
-      const hasSuggestedSubcategorySelection = selectedItemSubCategories.length > 0;
+      // A chosen Item Sub Category replaces the header search text (Suggested chips) - unless the visitor
+      // typed a Product Title, which is then applied together with the Item Sub Category and the other filters.
+      const hasSuggestedSubcategorySelection = selectedItemSubCategories.length > 0 && !titleTyped;
       const effectiveSearchTerm = hasSuggestedSubcategorySelection ? '' : searchTerm;
       const shouldApplyKeywordIds = !hasSuggestedSubcategorySelection;
 
@@ -650,6 +656,7 @@ const ProductsList = () => {
     }
   }, [
     searchTerm,
+    titleTyped,
     selectedCategories,
     selectedSubCategories,
     selectedItemCategories,
@@ -735,6 +742,7 @@ const ProductsList = () => {
   const handleSearch = (e) => {
     const value = e.target.value;
     setSearchInput(value);
+    setTitleTyped(true);
     if (debounceTimeout.current) {
       clearTimeout(debounceTimeout.current);
     }
