@@ -82,6 +82,8 @@ const ProductsList = () => {
   const [suggestedItemSubCategories, setSuggestedItemSubCategories] = useState([]);
   // Item Category of an Item Category keyword search, offered as an "All <name>" chip.
   const [suggestedItemCategory, setSuggestedItemCategory] = useState(null);
+  // Item Category the typed search text matches (e.g. "PCB"); feeds the sidebar Related Category list
+  const [searchMatchedItemCategoryId, setSearchMatchedItemCategoryId] = useState(null);
   const [itemCategoryChipActive, setItemCategoryChipActive] = useState(false);
   const debounceTimeout = useRef();
   const suggestionRequestIdRef = useRef(0);
@@ -515,11 +517,13 @@ const ProductsList = () => {
 
         setSuggestedItemSubCategories(orderedSuggestions);
         setSuggestedItemCategory(res.data?.matched_item_category || null);
+        setSearchMatchedItemCategoryId(Number(res.data?.matched_item_category_id) > 0 ? Number(res.data.matched_item_category_id) : null);
       } catch (err) {
         if (requestId !== suggestionRequestIdRef.current) return;
         console.error('Error fetching suggested item subcategories:', err);
         setSuggestedItemSubCategories([]);
         setSuggestedItemCategory(null);
+        setSearchMatchedItemCategoryId(null);
       }
     };
 
@@ -775,17 +779,21 @@ const ProductsList = () => {
   // Feeds "Explore by Products" (first 5) and the sidebar "Related Category" list.
   const singleItemCategoryId = selectedItemCategories.length === 1 ? Number(selectedItemCategories[0]) : null;
   const cityKey = selectedCities.join(",");
+  // No Item Category chosen yet but the search text matches one: its Item Sub Categories still fill the sidebar.
+  const searchRelatedId = (selectedItemCategories.length === 0 && selectedItemSubCategories.length === 0
+    && searchTerm.trim().length >= 2) ? searchMatchedItemCategoryId : null;
+  const countsItemCategoryId = singleItemCategoryId || searchRelatedId;
   useEffect(() => {
-    if (!singleItemCategoryId) { setSubCategoryCounts([]); return undefined; }
+    if (!countsItemCategoryId) { setSubCategoryCounts([]); return undefined; }
     let cancelled = false;
     axios
       .get(`${API_BASE_URL}/item_sub_category/with-counts`, {
-        params: { item_category_id: singleItemCategoryId, ...(cityKey ? { user_city: cityKey } : {}) },
+        params: { item_category_id: countsItemCategoryId, ...(cityKey ? { user_city: cityKey } : {}) },
       })
       .then((res) => { if (!cancelled) setSubCategoryCounts(Array.isArray(res.data) ? res.data : []); })
       .catch(() => { if (!cancelled) setSubCategoryCounts([]); });
     return () => { cancelled = true; };
-  }, [singleItemCategoryId, cityKey]);
+  }, [countsItemCategoryId, cityKey]);
 
   const handleCitySelect = (city) => {
     if (city) {
@@ -806,9 +814,19 @@ const ProductsList = () => {
   const exploreCards = isParentSearch ? subCategoriesWithProducts : [];
   // Requirement: the sidebar lists ALL Item Sub Categories of the Item Category (parent search) or all siblings (sub search).
   // Ones with products come first (the API sorts by count); a city without products keeps the full list with count 0.
-  const relatedItems = (isParentSearch || isSubCategorySearch) ? subCategoryCounts : [];
-  const selectItemSubCategory = (sub) => setSelectedItemSubCategories([sub.id]);
-  const parentCategoryName = itemCategories.find((el) => Number(el.id) === singleItemCategoryId)?.name || "Products";
+  const relatedItems = (isParentSearch || isSubCategorySearch || searchRelatedId) ? subCategoryCounts : [];
+  const selectItemSubCategory = (sub) => {
+    // From a text search: choosing a sub category also pins its Item Category, like the Suggested chips do.
+    if (searchRelatedId) {
+      setSelectedItemCategories([searchRelatedId]);
+      setItemCategoryChipActive(false);
+    }
+    setSelectedItemSubCategories([sub.id]);
+  };
+  const parentCategoryName = itemCategories.find((el) => Number(el.id) === singleItemCategoryId)?.name
+    || (countsItemCategoryId && ((Number(suggestedItemCategory?.id) === countsItemCategoryId && suggestedItemCategory?.name)
+      || suggestedItemSubCategories.find((el) => Number(el.item_category_id) === countsItemCategoryId)?.item_category_name))
+    || "Products";
 
   // Server-side search, so no need to filter client-side
   const filteredProducts = productsData;
