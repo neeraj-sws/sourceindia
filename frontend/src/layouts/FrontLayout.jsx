@@ -17,7 +17,7 @@ const Categories = lazy(() => import('../pages/Categories'));
 const SubCategories = lazy(() => import('../pages/SubCategories'));
 const ItemCategories = lazy(() => import('../pages/ItemCategories'));
 const Items = lazy(() => import('../pages/Item'));
-const ItemSubcategory = lazy(() => import('../pages/ItemSubcategory'));
+const ItemSubcategory = lazy(() => import('../pages/ItemSubCategory'));
 const ProductsList = lazy(() => import('../pages/ProductsList'));
 const KnowledgeCenter = lazy(() => import('../pages/KnowledgeCenter'));
 const ContactUs = lazy(() => import('../pages/ContactUs'));
