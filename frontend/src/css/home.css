@@ -3068,3 +3068,11 @@ button.nav-link:hover {
     grid-template-columns: 25% 65%;
     gap: 12px;
 }
+/* Header: avoid 8px sideways scroll right at the lg breakpoint (992-1099px) */
+@media (min-width: 992px) and (max-width: 1099.98px) {
+    .post-btn {
+        padding: 8px 14px;
+        font-size: 14px;
+        margin-right: 0 !important;
+    }
+}
