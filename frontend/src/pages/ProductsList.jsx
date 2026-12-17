@@ -983,15 +983,6 @@ const ProductsList = () => {
                   &times;
                 </button>
               </div>
-              <RelatedCategoryList
-                parentName={parentCategoryName}
-                parentTotal={isParentSearch || allRelatedMode ? productsTotal : null}
-                items={relatedItems}
-                selectedIds={selectedItemSubCategories}
-                parentActive={isParentSearch || allRelatedMode}
-                onSelectAll={() => setSelectedItemSubCategories([])}
-                onSelect={selectItemSubCategory}
-              />
               <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
                 <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
                   Product Title
@@ -1007,6 +998,15 @@ const ProductsList = () => {
                   />
                 </div>
               </div>
+              <RelatedCategoryList
+                parentName={parentCategoryName}
+                parentTotal={isParentSearch || allRelatedMode ? productsTotal : null}
+                items={relatedItems}
+                selectedIds={selectedItemSubCategories}
+                parentActive={isParentSearch || allRelatedMode}
+                onSelectAll={() => setSelectedItemSubCategories([])}
+                onSelect={selectItemSubCategory}
+              />
               <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside d-none">
                 <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
                   Category
