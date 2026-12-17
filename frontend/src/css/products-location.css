@@ -338,3 +338,9 @@ a.product-row-cname:hover{color:#ff6600;text-decoration:none}
 .product-row-actions .btn-success{background:#ff6600;border-color:#ff6600}
 .product-row-actions .btn-success:hover{background:#e65c00;border-color:#e65c00}
 @media (max-width:767.98px){.product-row-company{border-left:0;border-top:1px solid #e5e9f0;background:#f7f9fc}}
+
+@media (max-width:767.98px){
+  .product-row-specs{line-height:1.4}
+  .product-row-specs tr{margin-bottom:4px}
+  .product-row-img{align-self:center}
+}
