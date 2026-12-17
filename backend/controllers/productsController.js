@@ -1404,6 +1404,8 @@ exports.getAllProducts = async (req, res) => {
       userWhereClause.is_approve = 1;
       userWhereClause.is_delete = 0;
       userWhereClause.status = 1;
+      // Website list: only Active + Approved products, even if the caller leaves these query params out.
+      Object.assign(productWhereClause, LIVE_PRODUCT_WHERE);
     }
     const productQuery = {
       where: productWhereClause,
