@@ -1,0 +1,238 @@
+/* Location-wise products: city bar, Explore by Products cards, Related Category list (used by pages/ProductsList.jsx) */
+/* ---------- 1. City filter bar (NEW) ---------- */
+.city-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--box-shadow);
+  padding: 0 8px 0 14px;
+  margin-bottom: 16px;
+}
+.city-bar .city-label {
+  font-weight: 500;
+  color: var(--dark-color);
+  white-space: nowrap;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.city-bar .city-label i { color: var(--color-orange); font-size: 18px; }
+.city-search {
+  position: relative;
+  flex: 0 0 230px;
+  width: 230px;
+  margin: 8px 0;
+}
+.city-search .form-control { padding-right: 36px; height: 40px; }
+.city-search > i {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: var(--secondary-color);
+  pointer-events: none;
+}
+.city-suggest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.city-suggest li { padding: 7px 10px; font-size: 13.5px; cursor: pointer; border-radius: 6px; }
+.city-suggest li:hover, .city-suggest li.hl { background: #eaf1fb; color: var(--primary-color); }
+.city-suggest li.none { color: var(--secondary-color); cursor: default; }
+.city-suggest li.none:hover { background: transparent; color: var(--secondary-color); }
+.city-scroller { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
+.city-tabs {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  flex: 1 1 auto;
+}
+.city-tabs::-webkit-scrollbar { display: none; }
+.city-tabs button {
+  border: 0;
+  background: transparent;
+  padding: 14px 14px 12px;
+  font-size: 14px;
+  color: var(--light-text);
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.city-tabs button:hover { color: var(--primary-color); background: #f3f7fd; }
+.city-tabs button.active {
+  color: var(--primary-color);
+  font-weight: 600;
+  border-bottom-color: var(--color-orange);
+}
+.city-arrow {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: #fff;
+  color: var(--primary-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.city-arrow:hover { background: var(--primary-color); color: #fff; }
+
+/* ---------- 2. "Explore by Products" sub-category cards (NEW, parent search only) ---------- */
+.explore-box {
+  background: #fff;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--box-shadow);
+  padding: 12px 14px 14px;
+  margin-bottom: 16px;
+}
+.explore-box h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dark-color);
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.explore-box h2 a { font-size: 13px; font-weight: 500; }
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.explore-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  color: var(--dark-color);
+  text-decoration: none;
+  min-height: 64px;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.explore-card:hover {
+  border-color: var(--primary-color);
+  box-shadow: 0 4px 12px rgba(0, 68, 156, .12);
+  transform: translateY(-1px);
+  color: var(--primary-color);
+}
+.explore-card img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  flex: 0 0 46px;
+  border-radius: 6px;
+  background: #f3f5f9;
+}
+.explore-card span { font-size: 13px; line-height: 1.25; font-weight: 500; }
+
+/* ---------- 3. Sidebar: related sub-categories (NEW) ---------- */
+.subcat-list { max-height: 330px; overflow-y: auto; margin: 0; padding: 0 6px; list-style: none; }
+.subcat-list li + li { border-top: 1px solid #f0f1f3; }
+.subcat-list a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  color: var(--dark-color);
+  text-decoration: none;
+  font-size: 13.5px;
+  border-radius: 6px;
+}
+.subcat-list a img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #f3f5f9;
+  flex: 0 0 38px;
+}
+.subcat-list a .name { flex: 1 1 auto; line-height: 1.25; }
+.subcat-list a .num { color: var(--secondary-color); font-size: 12px; }
+.subcat-list a:hover { background: #f3f7fd; color: var(--primary-color); }
+.subcat-list a.active {
+  background: #eaf1fb;
+  color: var(--primary-color);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--color-orange);
+}
+.subcat-list a .all-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 6px;
+  background: #eaf1fb;
+  color: var(--primary-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+.explore-card small { font-size: 11.5px; font-weight: 400; margin-top: 2px; }
+.subcat-parent-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  padding: 6px 12px 8px;
+  color: var(--primary-color);
+  text-decoration: none;
+}
+
+/* ---------- active filter chips ---------- */
+.chip-row .badge { font-weight: 500; font-size: 12.5px; padding: 6px 9px; }
+.chip-row .badge button { background: transparent; border: 0; color: #fff; margin-left: 8px; padding: 0; line-height: 1; font-size: 15px; opacity: .85; }
+.chip-row .badge button:hover { opacity: 1; }
+
+/* ---------- product card extras ---------- */
+.card .city-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--primary-color);
+  background: #eaf1fb;
+  border-radius: 20px;
+  padding: 2px 9px;
+}
+.empty-box { text-align: center; padding: 40px 10px; color: var(--secondary-color); }
+
+@media (max-width: 1199px) {
+  .explore-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .explore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .city-bar { padding-left: 10px; }
+  .city-bar { flex-wrap: wrap; padding-bottom: 6px; }
+  .city-search { flex: 1 1 160px; width: auto; }
+  .city-scroller { flex: 1 1 100%; }
+  .subcat-list { max-height: 220px; }
+}
