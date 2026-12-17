@@ -1117,7 +1117,7 @@ exports.getAllProductsold = async (req, res) => {
         {
           model: Users,
           as: 'Users',
-          attributes: ['id', 'fname', 'lname', 'state', 'city'],
+          attributes: ['id', 'fname', 'lname', 'state'],
           where: Object.keys(userWhereClause).length ? userWhereClause : undefined,
           include: [{ model: States, as: 'state_data', attributes: ['id', 'name'] }]
         }

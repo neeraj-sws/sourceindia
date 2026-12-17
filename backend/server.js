@@ -164,15 +164,13 @@ sequelize
     } catch (err) {
       console.error('Slug index check skipped:', err.parent?.sqlMessage || err.message);
     }
-    try {
-      const locationIndexes = await ensureLocationIndexes(sequelize);
-      if (locationIndexes.length) console.log(`Location filter index added: ${locationIndexes.join(', ')}`);
-    } catch (err) {
-      console.error('Location index check skipped:', err.parent?.sqlMessage || err.message);
-    }
     console.log('MySQL connected and models synced');
     app.listen(5000, () =>
       console.log('Server running on http://localhost:5000' + basePath)
     );
+    // After start-up, so a slow ALTER TABLE on a big table never delays the server.
+    ensureLocationIndexes(sequelize)
+      .then((added) => { if (added.length) console.log(`Location filter index added: ${added.join(', ')}`); })
+      .catch((err) => console.error('Location index check skipped:', err.parent?.sqlMessage || err.message));
   })
   .catch((err) => console.error('DB connection error:', err));

@@ -35,6 +35,11 @@ const ProductsCityBar = ({ selectedCityId, filters, onSelect, onCityLoaded }) =>
   };
   const filterKey = JSON.stringify(filterParams());
 
+  // City removed elsewhere (filter chip, Clear All): empty the Search City box too
+  useEffect(() => {
+    if (!selectedCityId) setQuery("");
+  }, [selectedCityId]);
+
   // City tabs (top cities for the current category) - always includes the chosen city
   useEffect(() => {
     let cancelled = false;
