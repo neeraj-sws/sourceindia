@@ -120,7 +120,7 @@ const ProductsCityBar = ({ selectedCityId, filters, onSelect, onCityLoaded }) =>
   const text = query.trim();
 
   return (
-    <div className="city-bar">
+    <div className="city-bar" id="products-location-bar">
       <div className="city-label"><i className="bx bx-map" /> Location</div>
       <div className="city-search" ref={boxRef}>
         <input

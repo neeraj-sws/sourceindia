@@ -818,7 +818,19 @@ const ProductsList = () => {
     return () => { cancelled = true; };
   }, [countsItemCategoryId, allRelatedMode, catKey, subKey, cityKey]);
 
+  // After choosing a city / sub category on a phone (or from far down the page) bring the results back into view.
+  const scrollToResults = () => {
+    setTimeout(() => {
+      const bar = document.getElementById("products-location-bar");
+      if (!bar) return;
+      const top = bar.getBoundingClientRect().top;
+      if (top < 0 || (window.innerWidth < 768 && top > 80)) {
+        bar.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 350);
+  };
   const handleCitySelect = (city) => {
+    scrollToResults();
     if (city) {
       setCityNames((prev) => ({ ...prev, [city.id]: city.name }));
       setSelectedCities([city.id]);
@@ -839,6 +851,7 @@ const ProductsList = () => {
   // Ones with products come first (the API sorts by count); a city without products keeps the full list with count 0.
   const relatedItems = (isParentSearch || isSubCategorySearch || searchRelatedId || allRelatedMode) ? subCategoryCounts : [];
   const selectItemSubCategory = (sub) => {
+    scrollToResults();
     // From a text search: choosing a sub category also pins its Item Category, like the Suggested chips do.
     if (searchRelatedId) {
       setSelectedItemCategories([searchRelatedId]);
