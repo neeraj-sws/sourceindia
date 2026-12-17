@@ -1,6 +1,7 @@
 import { Outlet, Routes, Route, useLocation } from 'react-router-dom';
 import React, { Suspense, lazy } from 'react';
 import '../assets/css/style.css';
+import '../css/site-wide.css';
 const GlobalSeo = lazy(() => import('../utils/GlobalSeo'));
 const FrontHeader = lazy(() => import('../common/FrontHeader'));
 const FrontFooter = lazy(() => import('../common/FrontFooter'));
@@ -66,6 +67,12 @@ function FrontLayout() {
     '/add_product', '/edit_product', '/seller_enquiry', '/my_enquiry', '/open-enquiry-dashboard', '/open-enquiry',
     '/my-open-enquiry-dashboard', '/is-interested', '/lead-detail', '/my-all-enquiries-chats', '/all-leads-chats', 'open-enquiry-dashboard', '/my-buyer-enquiries'];
   const isUserLayout = userLayoutPaths.some(path => location.pathname.startsWith(path));
+
+  // Wider main container on big screens for the public pages (see css/site-wide.css)
+  React.useEffect(() => {
+    document.body.classList.toggle('site-wide', !isUserLayout);
+    return () => document.body.classList.remove('site-wide');
+  }, [isUserLayout]);
 
   return (
     <>

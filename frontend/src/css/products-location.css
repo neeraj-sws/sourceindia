@@ -266,11 +266,3 @@
   .explore-box h2 a { white-space: nowrap; }
   .results-head h1 { font-size: 1.1rem; line-height: 1.3; }
 }
-
-/* Wider main container for the products page only (Bootstrap container-xxl stops at 1320px) */
-@media (min-width: 1400px) {
-  .container-xxl.products-wide { max-width: 1440px; }
-}
-@media (min-width: 1700px) {
-  .container-xxl.products-wide { max-width: 1560px; }
-}
