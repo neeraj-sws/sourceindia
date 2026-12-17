@@ -297,11 +297,19 @@ a.product-row-cname:hover{text-decoration:underline}
 .badge-years{background:#e7eefc;color:#2a4d9b}
 .product-row-actions{display:flex;gap:8px;margin-top:auto;padding-top:4px}
 .product-row-actions .btn{flex:1;white-space:nowrap;font-weight:600;font-size:.86rem;padding:7px 8px;border-radius:7px}
-@media (max-width:991.98px){.product-row-company{flex-basis:240px}.product-row-img{flex-basis:160px}}
+@media (max-width:991.98px){.product-row-company{flex-basis:230px;padding:12px}.product-row-img{flex-basis:150px}.product-row-info{padding:14px}}
 @media (max-width:767.98px){
   .product-row{flex-wrap:wrap}
   .product-row-img{flex:0 0 120px;border-right:0;padding:10px}
   .product-row-info{flex:1 1 calc(100% - 120px);padding:12px}
   .product-row-title{font-size:1rem}
+  .product-row-specs,.product-row-specs tbody,.product-row-specs tr{display:block;width:100%}
+  .product-row-specs tr{margin-bottom:2px}
+  .product-row-specs th,.product-row-specs td{display:inline;padding:0;min-width:0;font-size:.82rem}
+  .product-row-specs td{margin-left:4px}
+  .product-row-desc{display:none}
+  .product-row-company{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px}
+  .product-row-company-head{flex:1 1 100%}
+  .product-row-actions{flex:1 1 100%;margin-top:4px}
   .product-row-company{flex:1 1 100%;border-left:0;border-top:1px solid #e5e9f0}
 }
