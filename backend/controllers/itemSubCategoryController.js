@@ -730,18 +730,21 @@ exports.updateItemSubCategoryDeleteStatus = async (req, res) => {
 exports.getItemSubCategoriesWithCounts = async (req, res) => {
   try {
     const itemCategoryId = parseInt(req.query.item_category_id, 10);
-    if (!Number.isInteger(itemCategoryId) || itemCategoryId <= 0) {
-      return res.status(400).json({ error: 'item_category_id is required.' });
-    }
+    const oneCategory = Number.isInteger(itemCategoryId) && itemCategoryId > 0;
+    const csv = (v) => String(v).split(',').map((x) => x.trim()).filter((x) => /^\d+$/.test(x));
     const cityIds = req.query.user_city
       ? String(req.query.user_city).split(',').map((v) => v.trim()).filter(Boolean)
       : [];
-
-    const itemSubCategories = await ItemSubCategory.findAll({
-      where: { item_category_id: itemCategoryId, status: 1, is_delete: 0 },
-      attributes: ['id', 'name', 'slug', 'item_category_id', 'category_id', 'subcategory_id'],
-      include: [{ model: UploadImage, attributes: ['id', 'file'], required: false }],
-    });
+    // Without item_category_id (plain /products page): every Item Sub Category that has approved products,
+    // optionally narrowed by category_ids / subcategory_ids.
+    const productWhere = { status: 1, is_approve: 1, is_delete: 0 };
+    if (oneCategory) productWhere.item_category_id = itemCategoryId;
+    if (!oneCategory && req.query.category_ids && csv(req.query.category_ids).length) {
+      productWhere.category = { [Op.in]: csv(req.query.category_ids) };
+    }
+    if (!oneCategory && req.query.subcategory_ids && csv(req.query.subcategory_ids).length) {
+      productWhere.sub_category = { [Op.in]: csv(req.query.subcategory_ids) };
+    }
 
     const counts = await Products.findAll({
       attributes: [
@@ -760,12 +763,22 @@ exports.getItemSubCategoriesWithCounts = async (req, res) => {
           ...(cityIds.length ? { city: { [Op.in]: cityIds } } : {}),
         },
       }],
-      where: { item_category_id: itemCategoryId, status: 1, is_approve: 1, is_delete: 0 },
+      where: productWhere,
       group: ['Products.item_subcategory_id'],
       raw: true,
     });
     const countBySub = {};
     counts.forEach((row) => { countBySub[row.item_subcategory_id] = parseInt(row.count, 10); });
+
+    const subWhere = { status: 1, is_delete: 0 };
+    if (oneCategory) subWhere.item_category_id = itemCategoryId;
+    else subWhere.id = { [Op.in]: Object.keys(countBySub).map(Number).filter((id) => id > 0) };
+
+    const itemSubCategories = await ItemSubCategory.findAll({
+      where: subWhere,
+      attributes: ['id', 'name', 'slug', 'item_category_id', 'category_id', 'subcategory_id'],
+      include: [{ model: UploadImage, attributes: ['id', 'file'], required: false }],
+    });
 
     const result = itemSubCategories
       .map((sub) => {

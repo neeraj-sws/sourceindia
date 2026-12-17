@@ -783,17 +783,28 @@ const ProductsList = () => {
   const searchRelatedId = (selectedItemCategories.length === 0 && selectedItemSubCategories.length === 0
     && searchTerm.trim().length >= 2) ? searchMatchedItemCategoryId : null;
   const countsItemCategoryId = singleItemCategoryId || searchRelatedId;
+  // Plain page (no Item Category / Item Sub Category / search text): list every Item Sub Category that has products.
+  const allRelatedMode = !countsItemCategoryId && selectedItemCategories.length === 0
+    && selectedItemSubCategories.length === 0 && searchTerm.trim().length === 0;
+  const catKey = selectedCategories.join(",");
+  const subKey = selectedSubCategories.join(",");
   useEffect(() => {
-    if (!countsItemCategoryId) { setSubCategoryCounts([]); return undefined; }
+    if (!countsItemCategoryId && !allRelatedMode) { setSubCategoryCounts([]); return undefined; }
     let cancelled = false;
     axios
       .get(`${API_BASE_URL}/item_sub_category/with-counts`, {
-        params: { item_category_id: countsItemCategoryId, ...(cityKey ? { user_city: cityKey } : {}) },
+        params: countsItemCategoryId
+          ? { item_category_id: countsItemCategoryId, ...(cityKey ? { user_city: cityKey } : {}) }
+          : {
+            ...(catKey ? { category_ids: catKey } : {}),
+            ...(subKey ? { subcategory_ids: subKey } : {}),
+            ...(cityKey ? { user_city: cityKey } : {}),
+          },
       })
       .then((res) => { if (!cancelled) setSubCategoryCounts(Array.isArray(res.data) ? res.data : []); })
       .catch(() => { if (!cancelled) setSubCategoryCounts([]); });
     return () => { cancelled = true; };
-  }, [countsItemCategoryId, cityKey]);
+  }, [countsItemCategoryId, allRelatedMode, catKey, subKey, cityKey]);
 
   const handleCitySelect = (city) => {
     if (city) {
@@ -814,11 +825,17 @@ const ProductsList = () => {
   const exploreCards = isParentSearch ? subCategoriesWithProducts : [];
   // Requirement: the sidebar lists ALL Item Sub Categories of the Item Category (parent search) or all siblings (sub search).
   // Ones with products come first (the API sorts by count); a city without products keeps the full list with count 0.
-  const relatedItems = (isParentSearch || isSubCategorySearch || searchRelatedId) ? subCategoryCounts : [];
+  const relatedItems = (isParentSearch || isSubCategorySearch || searchRelatedId || allRelatedMode) ? subCategoryCounts : [];
   const selectItemSubCategory = (sub) => {
     // From a text search: choosing a sub category also pins its Item Category, like the Suggested chips do.
     if (searchRelatedId) {
       setSelectedItemCategories([searchRelatedId]);
+      setItemCategoryChipActive(false);
+    } else if (allRelatedMode && Number(sub.item_category_id) > 0) {
+      // Plain page: pin the sub category's own Item Category (and its category / sub category) so the filters stay consistent.
+      if (Number(sub.category_id) > 0) setSelectedCategories([Number(sub.category_id)]);
+      if (Number(sub.subcategory_id) > 0) setSelectedSubCategories([Number(sub.subcategory_id)]);
+      setSelectedItemCategories([Number(sub.item_category_id)]);
       setItemCategoryChipActive(false);
     }
     setSelectedItemSubCategories([sub.id]);
@@ -958,10 +975,10 @@ const ProductsList = () => {
               </div>
               <RelatedCategoryList
                 parentName={parentCategoryName}
-                parentTotal={isParentSearch ? productsTotal : null}
+                parentTotal={isParentSearch || allRelatedMode ? productsTotal : null}
                 items={relatedItems}
                 selectedIds={selectedItemSubCategories}
-                parentActive={isParentSearch}
+                parentActive={isParentSearch || allRelatedMode}
                 onSelectAll={() => setSelectedItemSubCategories([])}
                 onSelect={selectItemSubCategory}
               />
