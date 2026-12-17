@@ -179,6 +179,8 @@ const ProductsList = () => {
         setSelectedSubCategories(parseIdList(queryParams.get("sub")));
         setSelectedItemCategories(parseIdList(queryParams.get("icat")));
         setSelectedItemSubCategories(parseIdList(queryParams.get("isub")));
+        // A reloaded link with both a search text and an Item Sub Category: keep both as filters (the page wrote it that way).
+        setTitleTyped(Boolean((queryParams.get("search") || "").trim()) && parseIdList(queryParams.get("isub")).length > 0);
         setSelectedItems([]);
         setSelectedStates(parseIdList(queryParams.get("state")));
         setSelectedCities(parseIdList(queryParams.get("city")).slice(0, 1));
