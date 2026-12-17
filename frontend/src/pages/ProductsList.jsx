@@ -131,7 +131,7 @@ const ProductsList = () => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [scrollLoading, setScrollLoading] = useState(false);
-  const [isListView, setIsListView] = useState(false);
+  const [isListView, setIsListView] = useState(true);
 
   const location = useLocation();
   const [showFilter, setShowFilter] = useState(false);
@@ -923,7 +923,7 @@ const ProductsList = () => {
     return (
       <>
         {items.map((_, i) => (
-          <div key={i} className={isListView ? "col-md-6 mb-4" : "col-sm-4 mb-4"}>
+          <div key={i} className={isListView ? "col-12 mb-3" : "col-sm-4 mb-4"}>
             <div
               className={`card products-list-cards border overflow-hidden ${isListView ? "flex-row" : "h-100"
                 }`}
@@ -1777,7 +1777,65 @@ const ProductsList = () => {
                 ) : filteredProducts.length > 0 ? (
                   filteredProducts.map(product => (
 
-                    <div key={product.id} className={isListView ? "col-md-6 mb-4" : "col-lg-4 col-sm-6 mb-4"}>
+                    isListView ? (
+                    <div key={product.id} className="col-12 mb-3">
+                      <div className="card border overflow-hidden product-row-card">
+                        <div className="product-row">
+                          <Link to={`/products/${product.slug}`} className="product-row-img">
+                            <img
+                              src={product.file_name ? `${ROOT_URL}/${product.file_name}` : '/default.png'}
+                              alt={product.title || 'Product Image'}
+                              onError={e => { if (e.currentTarget.dataset.fallback) return; e.currentTarget.dataset.fallback = '1'; e.currentTarget.src = '/default.png'; }}
+                            />
+                          </Link>
+                          <div className="product-row-info">
+                            <Link to={`/products/${product.slug}`} className="product-row-title">{product.title}</Link>
+                            <table className="product-row-specs">
+                              <tbody>
+                                {String(product.article_number || "").trim() && (<tr><th>Part No</th><td>: {product.article_number}</td></tr>)}
+                                {product.item_subcategory_name && (<tr><th>Item</th><td>: {product.item_subcategory_name}</td></tr>)}
+                                {product.item_category_name && (<tr><th>Category</th><td>: {product.item_category_name}</td></tr>)}
+                                {product.sub_category_name && (<tr><th>Type</th><td>: {product.sub_category_name}</td></tr>)}
+                              </tbody>
+                            </table>
+                            {String(product.short_description || "").trim() && (
+                              <p className="product-row-desc" title={product.short_description}>{product.short_description}</p>
+                            )}
+                            <Link to={`/products/${product.slug}`} className="product-row-more">More details...</Link>
+                          </div>
+                          <div className="product-row-company">
+                            <div className="product-row-company-head">
+                              {product.company_logo_file ? (
+                                <img className="product-row-logo" src={`${ROOT_URL}/${product.company_logo_file}`} alt={product.company_name || 'Company'}
+                                  onError={e => { const t = e.currentTarget; const sp = document.createElement('span'); sp.className = 'product-row-logo product-row-initial'; sp.textContent = (product.company_name || '?').trim().charAt(0).toUpperCase(); t.replaceWith(sp); }} />
+                              ) : (
+                                <span className="product-row-logo product-row-initial">{(product.company_name || '?').trim().charAt(0).toUpperCase()}</span>
+                              )}
+                              {product.company_slug ? (
+                                <Link to={`/companies/${product.company_slug}`} className="product-row-cname">{product.company_name}</Link>
+                              ) : (
+                                <span className="product-row-cname">{product.company_name}</span>
+                              )}
+                            </div>
+                            {(product.city_name || product.state_name) && (
+                              <div className="product-row-loc"><i className="bx bx-map" />{" "}
+                                {[product.city_name, product.state_name].filter((v, i, a) => v && a.indexOf(v) === i).join(", ")}
+                              </div>
+                            )}
+                            <div className="product-row-badges">
+                              {product.company_verified && <span className="badge-verified">Verified</span>}
+                              {product.company_star_seller && <span className="badge-star">Star Seller</span>}
+                            </div>
+                            <div className="product-row-actions">
+                              <Link to={`/products/${product.slug}`} className="btn btn-sm btn-outline-primary">View Details</Link>
+                              <button type="button" className="btn btn-sm btn-success" onClick={() => setEnquiryProduct(product)}>Send Enquiry</button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    ) : (
+                    <div key={product.id} className="col-lg-4 col-sm-6 mb-4">
                       <div
                         className={`card text-dark border overflow-hidden products-list-cards ${isListView ? "flex-row" : "h-100"
                           }`}
@@ -1871,6 +1929,7 @@ const ProductsList = () => {
                         )}
                       </div>
                     </div>
+                    )
                   ))
                 ) : (
                   <div className="col-12">

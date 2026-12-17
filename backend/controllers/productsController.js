@@ -1468,8 +1468,30 @@ exports.getAllProducts = async (req, res) => {
       });
     }
 
+    // Company extras for the list-view card (logo, slug, verified flag)
+    const companyIds = [...new Set(rows.map(r => r.company_info?.id).filter(Boolean))];
+    const companyExtra = {};
+    if (companyIds.length) {
+      const extras = await CompanyInfo.findAll({
+        where: { id: companyIds },
+        attributes: ['id', 'organization_slug', 'company_logo', 'is_verified', 'is_star_seller'],
+        raw: true,
+      });
+      const logoIds = extras.map(e => e.company_logo).filter(Boolean);
+      const logos = logoIds.length ? await UploadImage.findAll({ where: { id: logoIds }, attributes: ['id', 'file'], raw: true }) : [];
+      const logoMap = Object.fromEntries(logos.map(l => [l.id, l.file]));
+      extras.forEach(e => {
+        companyExtra[e.id] = {
+          company_slug: e.organization_slug || null,
+          company_logo_file: logoMap[e.company_logo] || null,
+          company_verified: Number(e.is_verified) === 1,
+          company_star_seller: Number(e.is_star_seller) === 1,
+        };
+      });
+    }
     const modifiedProducts = rows.map(product => {
       const productsData = product.toJSON();
+      Object.assign(productsData, companyExtra[productsData.company_info?.id] || {});
       productsData.getStatus = productsData.status === 1 ? 'Public' : 'Draft';
       productsData.category_name = productsData.Categories?.name || null;
       productsData.sub_category_name = productsData.SubCategories?.name || null;
