@@ -59,6 +59,19 @@ const ProductsCityBar = ({ selectedCityId, filters, onSelect, onCityLoaded }) =>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterKey, selectedCityId]);
 
+  // Keep the chosen city's tab in view when the tab list is wider than the bar
+  useEffect(() => {
+    const box = tabsRef.current;
+    const active = box && box.querySelector("button.active");
+    if (box && active) {
+      const left = active.parentElement.offsetLeft;
+      const right = left + active.parentElement.offsetWidth;
+      if (left < box.scrollLeft || right > box.scrollLeft + box.clientWidth) {
+        box.scrollTo({ left: Math.max(left - 60, 0), behavior: "smooth" });
+      }
+    }
+  }, [tabs, selectedCityId]);
+
   // Search City suggestions
   useEffect(() => {
     const text = query.trim();

@@ -219,10 +219,10 @@ exports.getProductCities = async (req, res) => {
     };
     const sorted = cityRows.map(toRow)
       .sort((a, b) => b.product_count - a.product_count || a.name.localeCompare(b.name));
-    const top = sorted.filter((c) => !pinnedSet.has(String(c.id))).slice(0, limit);
-    const pinned = sorted.filter((c) => pinnedSet.has(String(c.id)));
-    // top cities first, then the pinned city (the one in the URL) so it is always in the answer, once
-    const result = [...top, ...pinned];
+    // Ranked by product count; a pinned city (the one in the URL) keeps its rank, and is added at the end
+    // only when it is outside the top list (e.g. a city with 0 products for this category).
+    const top = sorted.slice(0, limit);
+    const result = [...top, ...sorted.filter((c) => pinnedSet.has(String(c.id)) && !top.some((t) => t.id === c.id))];
 
     res.json(result);
   } catch (err) {
