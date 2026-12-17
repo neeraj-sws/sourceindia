@@ -1823,8 +1823,9 @@ const ProductsList = () => {
                               </div>
                             )}
                             <div className="product-row-badges">
-                              {product.company_verified && <span className="badge-verified">Verified</span>}
-                              {product.company_star_seller && <span className="badge-star">Star Seller</span>}
+                              {product.company_verified && <span className="badge-verified"><i className="bx bxs-badge-check" /> Verified</span>}
+                              {product.company_star_seller && <span className="badge-star"><i className="bx bxs-star" /> Star Seller</span>}
+                              {product.company_member_years >= 1 && <span className="badge-years">{product.company_member_years} {product.company_member_years === 1 ? 'Year' : 'Years'} on SourceIndia</span>}
                             </div>
                             <div className="product-row-actions">
                               <Link to={`/products/${product.slug}`} className="btn btn-sm btn-outline-primary">View Details</Link>

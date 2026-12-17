@@ -1474,7 +1474,7 @@ exports.getAllProducts = async (req, res) => {
     if (companyIds.length) {
       const extras = await CompanyInfo.findAll({
         where: { id: companyIds },
-        attributes: ['id', 'organization_slug', 'company_logo', 'is_verified', 'is_star_seller'],
+        attributes: ['id', 'organization_slug', 'company_logo', 'is_verified', 'is_star_seller', 'created_at'],
         raw: true,
       });
       const logoIds = extras.map(e => e.company_logo).filter(Boolean);
@@ -1486,6 +1486,7 @@ exports.getAllProducts = async (req, res) => {
           company_logo_file: logoMap[e.company_logo] || null,
           company_verified: Number(e.is_verified) === 1,
           company_star_seller: Number(e.is_star_seller) === 1,
+          company_member_years: e.created_at ? Math.max(0, new Date().getFullYear() - new Date(e.created_at).getFullYear()) : null,
         };
       });
     }
