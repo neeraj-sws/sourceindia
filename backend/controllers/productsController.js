@@ -1421,9 +1421,12 @@ exports.getAllProducts = async (req, res) => {
         {
           model: Users,
           as: 'Users',
-          attributes: ['id', 'fname', 'lname', 'state'],
+          attributes: ['id', 'fname', 'lname', 'state', 'city'],
           where: Object.keys(userWhereClause).length ? userWhereClause : undefined,
-          include: [{ model: States, as: 'state_data', attributes: ['id', 'name'] }]
+          include: [
+            { model: States, as: 'state_data', attributes: ['id', 'name'] },
+            { model: Cities, as: 'city_data', attributes: ['id', 'name'], required: false },
+          ]
         }
       ]
     };
@@ -1475,6 +1478,7 @@ exports.getAllProducts = async (req, res) => {
       productsData.company_name = productsData.company_info?.organization_name || null;
       productsData.file_name = productsData.file?.file || null;
       productsData.state_name = productsData.Users?.state_data?.name || null;
+      productsData.city_name = productsData.Users?.city_data?.name || null;
       productsData.user_full_name = productsData.Users ? `${productsData.Users.fname} ${productsData.Users.lname}` : null;
       delete productsData.Categories;
       delete productsData.SubCategories;

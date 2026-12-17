@@ -805,10 +805,12 @@ const ProductsList = () => {
   const subCategoriesWithProducts = subCategoryCounts.filter((sub) => sub.product_count > 0);
   const exploreCards = isParentSearch ? subCategoriesWithProducts : [];
   // Cards already show the first 5, so the sidebar gets the rest; with 5 or fewer it lists them all.
+  // A city without products for this category keeps the list (counts 0) so the visitor can still move around.
+  const parentSidebarSubs = subCategoriesWithProducts.length ? subCategoriesWithProducts : subCategoryCounts;
   const relatedItems = isParentSearch
-    ? (subCategoriesWithProducts.length > EXPLORE_CARD_LIMIT ? subCategoriesWithProducts.slice(EXPLORE_CARD_LIMIT) : subCategoriesWithProducts)
+    ? (parentSidebarSubs.length > EXPLORE_CARD_LIMIT && subCategoriesWithProducts.length ? parentSidebarSubs.slice(EXPLORE_CARD_LIMIT) : parentSidebarSubs)
     : isSubCategorySearch
-      ? subCategoryCounts.filter((sub) => sub.product_count > 0 || selectedItemSubCategories.map(Number).includes(Number(sub.id)))
+      ? (subCategoriesWithProducts.length ? subCategoryCounts.filter((sub) => sub.product_count > 0 || selectedItemSubCategories.map(Number).includes(Number(sub.id))) : subCategoryCounts)
       : [];
   const selectItemSubCategory = (sub) => setSelectedItemSubCategories([sub.id]);
   const parentCategoryName = itemCategories.find((el) => Number(el.id) === singleItemCategoryId)?.name || "Products";
@@ -1358,6 +1360,17 @@ const ProductsList = () => {
                 <i className="bx bx-filter-alt pe-2"></i> Filters
               </button>
             </div>
+            {singleItemCategoryId !== null && (
+              <div className="results-head">
+                <h1>
+                  Showing results for{" "}
+                  <em>{isSubCategorySearch
+                    ? (subCategoryCounts.find((sub) => Number(sub.id) === Number(selectedItemSubCategories[0]))?.name || parentCategoryName)
+                    : parentCategoryName}</em>
+                </h1>
+                <span className="count">({productsTotal} Products Available)</span>
+              </div>
+            )}
             <ProductsCityBar
               selectedCityId={selectedCities[0] || null}
               filters={{
@@ -1376,6 +1389,122 @@ const ProductsList = () => {
                 onSelect={selectItemSubCategory}
               />
             )}
+            {(selectedCategories.length > 0 ||
+              selectedSubCategories.length > 0 ||
+              selectedItemCategories.length > 0 ||
+              selectedItemSubCategories.length > 0 ||
+              selectedItems.length > 0 ||
+              selectedStates.length > 0 ||
+              selectedCities.length > 0 ||
+              selectedCompanies.length > 0) && (
+                <div className="mb-3 border px-3 py-2 bg-white rounded-2">
+                  <strong className="pb-2">Filter:</strong>
+                  <div className="d-flex align-items-baseline justify-content-between gap-2 mb-2">
+                    <div className="d-flex align-items-center gap-2 flex-wrap">
+                      {selectedCategories.map(id => (
+                        <span key={`cat-${id}`} className="badge bg-primary text-white d-flex align-items-center">
+                          {getNameById(categories, id)}
+                          <button
+                            onClick={() => handleCategoryCheckboxChange(id)}
+                            className="btn-close btn-close-white ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+                      {selectedSubCategories.map(id => (
+                        <span key={`sub-${id}`} className="badge bg-secondary text-white d-flex align-items-center">
+                          {getNameById(subCategories, id)}
+                          <button
+                            onClick={() => handleSubCategoryCheckboxChange(id)}
+                            className="btn-close btn-close-white ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+                      {selectedItemCategories.map(id => (
+                        <span key={`itemcat-${id}`} className="badge bg-warning text-dark d-flex align-items-center">
+                          {getItemCategoryName(id)}
+                          <button
+                            onClick={() => setSelectedItemCategories(prev => prev.filter(cid => cid !== id))}
+                            className="btn-close btn-close-white ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+                      {selectedItemSubCategories.map(id => (
+                        <span key={`itemsub-${id}`} className="badge bg-info text-white d-flex align-items-center">
+                          {getItemSubCategoryName(id)}
+                          <button
+                            onClick={() => setSelectedItemSubCategories(prev => prev.filter(cid => cid !== id))}
+                            className="btn-close btn-close-white ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+                      {selectedItems.map(id => (
+                        <span key={`itm-${id}`} className="badge bg-dark text-white d-flex align-items-center">
+                          {getNameById(items, id)}
+                          <button
+                            onClick={() => setSelectedItems(prev => prev.filter(cid => cid !== id))}
+                            className="btn-close btn-close-white ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+                      {selectedStates.map(id => (
+                        <span key={`state-${id}`} className="badge bg-success text-white d-flex align-items-center">
+                          {getNameById(states, id)}
+                          <button
+                            onClick={() => handleStatesCheckboxChange(id)}
+                            className="btn-close btn-close-white ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+                      {selectedCities.map(id => (
+                        <span key={`city-${id}`} className="badge bg-warning text-dark d-flex align-items-center">
+                          <i className="bx bx-map me-1" />{cityNames[id] || "City"}
+                          <button
+                            onClick={() => setSelectedCities([])}
+                            className="btn-close ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+                      {selectedCompanies.map(id => (
+                        <span key={`comp-${id}`} className="badge bg-info text-white d-flex align-items-center">
+                          {getNameById(companies, id)}
+                          <button
+                            onClick={() => handleCompaniesCheckboxChange(id)}
+                            className="btn-close btn-close-white ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+
+                    </div>
+                    <button
+                      onClick={clearAllFilters}
+                      className="btn btn-sm btn-outline-danger text-nowrap"
+                      style={{
+                        padding: '0.188rem 0.625rem',
+                      }}
+                    >
+                      Clear All
+                    </button>
+                  </div>
+
+                </div>
+
+              )}
             <div className="d-sm-flex align-items-center justify-content-between mb-2 primary-color-bg px-3 py-2 rounded-2 text-white">
               <div className="d-flex mobileblock mb-0">
                 <strong className="text-nowrap me-1">Sort By :</strong>
@@ -1584,122 +1713,6 @@ const ProductsList = () => {
               </div>
             )}
 
-            {(selectedCategories.length > 0 ||
-              selectedSubCategories.length > 0 ||
-              selectedItemCategories.length > 0 ||
-              selectedItemSubCategories.length > 0 ||
-              selectedItems.length > 0 ||
-              selectedStates.length > 0 ||
-              selectedCities.length > 0 ||
-              selectedCompanies.length > 0) && (
-                <div className="mb-3 border px-3 py-2 bg-white rounded-2">
-                  <strong className="pb-2">Filter:</strong>
-                  <div className="d-flex align-items-baseline justify-content-between gap-2 mb-2">
-                    <div className="d-flex align-items-center gap-2 flex-wrap">
-                      {selectedCategories.map(id => (
-                        <span key={`cat-${id}`} className="badge bg-primary text-white d-flex align-items-center">
-                          {getNameById(categories, id)}
-                          <button
-                            onClick={() => handleCategoryCheckboxChange(id)}
-                            className="btn-close btn-close-white ms-2"
-                            style={{ fontSize: '0.6em' }}
-                            aria-label="Remove"
-                          />
-                        </span>
-                      ))}
-                      {selectedSubCategories.map(id => (
-                        <span key={`sub-${id}`} className="badge bg-secondary text-white d-flex align-items-center">
-                          {getNameById(subCategories, id)}
-                          <button
-                            onClick={() => handleSubCategoryCheckboxChange(id)}
-                            className="btn-close btn-close-white ms-2"
-                            style={{ fontSize: '0.6em' }}
-                            aria-label="Remove"
-                          />
-                        </span>
-                      ))}
-                      {selectedItemCategories.map(id => (
-                        <span key={`itemcat-${id}`} className="badge bg-warning text-dark d-flex align-items-center">
-                          {getItemCategoryName(id)}
-                          <button
-                            onClick={() => setSelectedItemCategories(prev => prev.filter(cid => cid !== id))}
-                            className="btn-close btn-close-white ms-2"
-                            style={{ fontSize: '0.6em' }}
-                            aria-label="Remove"
-                          />
-                        </span>
-                      ))}
-                      {selectedItemSubCategories.map(id => (
-                        <span key={`itemsub-${id}`} className="badge bg-info text-white d-flex align-items-center">
-                          {getItemSubCategoryName(id)}
-                          <button
-                            onClick={() => setSelectedItemSubCategories(prev => prev.filter(cid => cid !== id))}
-                            className="btn-close btn-close-white ms-2"
-                            style={{ fontSize: '0.6em' }}
-                            aria-label="Remove"
-                          />
-                        </span>
-                      ))}
-                      {selectedItems.map(id => (
-                        <span key={`itm-${id}`} className="badge bg-dark text-white d-flex align-items-center">
-                          {getNameById(items, id)}
-                          <button
-                            onClick={() => setSelectedItems(prev => prev.filter(cid => cid !== id))}
-                            className="btn-close btn-close-white ms-2"
-                            style={{ fontSize: '0.6em' }}
-                            aria-label="Remove"
-                          />
-                        </span>
-                      ))}
-                      {selectedStates.map(id => (
-                        <span key={`state-${id}`} className="badge bg-success text-white d-flex align-items-center">
-                          {getNameById(states, id)}
-                          <button
-                            onClick={() => handleStatesCheckboxChange(id)}
-                            className="btn-close btn-close-white ms-2"
-                            style={{ fontSize: '0.6em' }}
-                            aria-label="Remove"
-                          />
-                        </span>
-                      ))}
-                      {selectedCities.map(id => (
-                        <span key={`city-${id}`} className="badge bg-warning text-dark d-flex align-items-center">
-                          <i className="bx bx-map me-1" />{cityNames[id] || "City"}
-                          <button
-                            onClick={() => setSelectedCities([])}
-                            className="btn-close ms-2"
-                            style={{ fontSize: '0.6em' }}
-                            aria-label="Remove"
-                          />
-                        </span>
-                      ))}
-                      {selectedCompanies.map(id => (
-                        <span key={`comp-${id}`} className="badge bg-info text-white d-flex align-items-center">
-                          {getNameById(companies, id)}
-                          <button
-                            onClick={() => handleCompaniesCheckboxChange(id)}
-                            className="btn-close btn-close-white ms-2"
-                            style={{ fontSize: '0.6em' }}
-                            aria-label="Remove"
-                          />
-                        </span>
-                      ))}
-
-                    </div>
-                    <button
-                      onClick={clearAllFilters}
-                      className="btn btn-sm btn-outline-danger text-nowrap"
-                      style={{
-                        padding: '0.188rem 0.625rem',
-                      }}
-                    >
-                      Clear All
-                    </button>
-                  </div>
-
-                </div>
-
-              )}
             <div className="py-3 rounded-2 pb-0 mt-2">
               <div className="row">
                 {loading ? (
@@ -1757,7 +1770,8 @@ const ProductsList = () => {
                             {product.company_name}
                           </p>
                           <p className="card-text">
-                            <i className="bx bx-map" /> {product.state_name}
+                            <i className="bx bx-map" />{" "}
+                            {[product.city_name, product.state_name].filter((v, i, a) => v && a.indexOf(v) === i).join(", ")}
                           </p>
 
                           {isListView ? (
@@ -1802,8 +1816,17 @@ const ProductsList = () => {
                 ) : (
                   <div className="col-12">
                     <p className="text-center">
-                      {hasActiveFilters ? "No products match the selected filters." : "No products found."}
+                      {selectedCities.length > 0
+                        ? `No products found${cityNames[selectedCities[0]] ? ` in ${cityNames[selectedCities[0]]}` : " in this city"} for the selected category.`
+                        : hasActiveFilters ? "No products match the selected filters." : "No products found."}
                     </p>
+                    {selectedCities.length > 0 && (
+                      <p className="text-center">
+                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setSelectedCities([])}>
+                          Show all India
+                        </button>
+                      </p>
+                    )}
                     {hasActiveFilters && (
                       <p className="text-center">
                         <button type="button" className="btn btn-sm btn-outline-danger" onClick={clearAllFilters}>

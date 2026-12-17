@@ -157,7 +157,7 @@ exports.getStatesByCountry = async (req, res) => {
 // Used by the /products page: city tabs (top cities) and the "Search City" box (?q=).
 // Optional filters keep the counts in step with the category the visitor is on:
 //   category_ids, subcategory_ids, item_category_ids, item_subcategory_ids (comma separated)
-//   q (city name contains), limit (default 15, max 100)
+//   q (city name contains; searches all cities, 0 products allowed), limit (default 15, max 100)
 //   ids (comma separated city ids that must always be in the answer, even with 0 products, e.g. the city in the URL)
 exports.getProductCities = async (req, res) => {
   try {
@@ -193,17 +193,20 @@ exports.getProductCities = async (req, res) => {
       raw: true,
     });
     const pinnedIds = ids ? csv(ids).filter((id) => /^\d+$/.test(id)) : [];
-    if (!counts.length && !pinnedIds.length) return res.json([]);
+    const searchText = q && String(q).trim() ? String(q).trim() : '';
+    if (!counts.length && !pinnedIds.length && !searchText) return res.json([]);
 
     const countByCity = {};
     counts.forEach((row) => { countByCity[String(row.city_id)] = parseInt(row.count, 10); });
 
+    // Search City looks through every city (a city without products shows 0 and gives an empty list);
+    // the tabs only list cities that have products.
     const cityRows = await Cities.findAll({
-      where: {
-        id: { [Op.in]: [...new Set([...Object.keys(countByCity).filter((id) => /^\d+$/.test(id)), ...pinnedIds])] },
-        ...(q && String(q).trim() ? { name: { [Op.like]: `%${String(q).trim()}%` } } : {}),
-      },
+      where: searchText
+        ? { name: { [Op.like]: `%${searchText}%` } }
+        : { id: { [Op.in]: [...new Set([...Object.keys(countByCity).filter((id) => /^\d+$/.test(id)), ...pinnedIds])] } },
       include: [{ model: States, as: 'States', attributes: ['id', 'name'], required: false }],
+      ...(searchText ? { limit: 300 } : {}),
     });
 
     const pinnedSet = new Set(pinnedIds);
@@ -217,8 +220,12 @@ exports.getProductCities = async (req, res) => {
         product_count: countByCity[String(row.id)] || 0,
       };
     };
+    const lowerSearch = searchText.toLowerCase();
+    const startsWithSearch = (c) => (lowerSearch && c.name.toLowerCase().startsWith(lowerSearch) ? 1 : 0);
     const sorted = cityRows.map(toRow)
-      .sort((a, b) => b.product_count - a.product_count || a.name.localeCompare(b.name));
+      .sort((a, b) => b.product_count - a.product_count
+        || startsWithSearch(b) - startsWithSearch(a)
+        || a.name.localeCompare(b.name));
     // Ranked by product count; a pinned city (the one in the URL) keeps its rank, and is added at the end
     // only when it is outside the top list (e.g. a city with 0 products for this category).
     const top = sorted.slice(0, limit);
