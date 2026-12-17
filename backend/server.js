@@ -67,6 +67,7 @@ const basePath = '/v2'; // All APIs will start with /v2
 // Register adminEnquiriesRoutes after app and basePath are defined
 const adminEnquiriesRoutes = require('./routes/adminEnquiriesRoutes');
 const { ensureSlugIndexes } = require('./utils/categorySlug');
+const { ensureLocationIndexes } = require('./utils/locationIndexes');
 app.use(basePath + '/api/admin', adminEnquiriesRoutes);
 // Companies route (must be after app is defined)
 
@@ -162,6 +163,12 @@ sequelize
       if (slugIndexes.length) console.log(`Unique slug index added: ${slugIndexes.join(', ')}`);
     } catch (err) {
       console.error('Slug index check skipped:', err.parent?.sqlMessage || err.message);
+    }
+    try {
+      const locationIndexes = await ensureLocationIndexes(sequelize);
+      if (locationIndexes.length) console.log(`Location filter index added: ${locationIndexes.join(', ')}`);
+    } catch (err) {
+      console.error('Location index check skipped:', err.parent?.sqlMessage || err.message);
     }
     console.log('MySQL connected and models synced');
     app.listen(5000, () =>
