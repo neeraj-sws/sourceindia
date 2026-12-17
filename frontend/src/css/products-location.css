@@ -322,3 +322,19 @@ a.product-row-cname:hover{text-decoration:underline}
   .product-row-specs td{margin-left:4px}
   .product-row-title{font-size:1.05rem}
 }
+
+/* Company panel + hover colours aligned with site theme (navy #0a3f94 / orange #ff6600) */
+.product-row-card:hover{box-shadow:0 4px 16px rgba(10,63,148,.14);border-color:#0a3f94!important}
+.product-row-company{background:#fff;border-left:1px dashed #cfd8e6}
+.product-row-company-head{padding-bottom:8px;border-bottom:1px solid #eef1f6}
+.product-row-initial{background:#0a3f94}
+.product-row-cname{color:#0a3f94}
+a.product-row-cname:hover{color:#ff6600;text-decoration:none}
+.product-row-title,.product-row-more{color:#0a3f94}
+.product-row-title:hover,.product-row-more:hover{color:#ff6600;text-decoration:none}
+.badge-years{background:#eaf0fb;color:#0a3f94}
+.product-row-actions .btn-outline-primary{color:#0a3f94;border-color:#0a3f94}
+.product-row-actions .btn-outline-primary:hover{background:#0a3f94;color:#fff}
+.product-row-actions .btn-success{background:#ff6600;border-color:#ff6600}
+.product-row-actions .btn-success:hover{background:#e65c00;border-color:#e65c00}
+@media (max-width:767.98px){.product-row-company{border-left:0;border-top:1px solid #e5e9f0;background:#f7f9fc}}
