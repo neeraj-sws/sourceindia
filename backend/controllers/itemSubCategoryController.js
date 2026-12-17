@@ -722,3 +722,70 @@ exports.updateItemSubCategoryDeleteStatus = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
+
+// Item Sub Categories of one Item Category with the number of approved products in each
+// (optionally only sellers of the given city). Most products first, then A-Z.
+// Used by the /products page: "Explore by Products" cards (first 5) and the sidebar "Related Category" list (rest).
+//   GET /item_sub_category/with-counts?item_category_id=83[&user_city=12,15]
+exports.getItemSubCategoriesWithCounts = async (req, res) => {
+  try {
+    const itemCategoryId = parseInt(req.query.item_category_id, 10);
+    if (!Number.isInteger(itemCategoryId) || itemCategoryId <= 0) {
+      return res.status(400).json({ error: 'item_category_id is required.' });
+    }
+    const cityIds = req.query.user_city
+      ? String(req.query.user_city).split(',').map((v) => v.trim()).filter(Boolean)
+      : [];
+
+    const itemSubCategories = await ItemSubCategory.findAll({
+      where: { item_category_id: itemCategoryId, status: 1, is_delete: 0 },
+      attributes: ['id', 'name', 'slug', 'item_category_id', 'category_id', 'subcategory_id'],
+      include: [{ model: UploadImage, attributes: ['id', 'file'], required: false }],
+    });
+
+    const counts = await Products.findAll({
+      attributes: [
+        'item_subcategory_id',
+        [fn('COUNT', col('Products.product_id')), 'count'],
+      ],
+      include: [{
+        model: Users,
+        as: 'Users',
+        attributes: [],
+        required: true,
+        where: {
+          status: 1,
+          is_approve: 1,
+          is_delete: 0,
+          ...(cityIds.length ? { city: { [Op.in]: cityIds } } : {}),
+        },
+      }],
+      where: { item_category_id: itemCategoryId, status: 1, is_approve: 1, is_delete: 0 },
+      group: ['Products.item_subcategory_id'],
+      raw: true,
+    });
+    const countBySub = {};
+    counts.forEach((row) => { countBySub[row.item_subcategory_id] = parseInt(row.count, 10); });
+
+    const result = itemSubCategories
+      .map((sub) => {
+        const data = sub.toJSON();
+        return {
+          id: data.id,
+          name: data.name,
+          slug: data.slug,
+          item_category_id: data.item_category_id,
+          category_id: data.category_id,
+          subcategory_id: data.subcategory_id,
+          file_name: data.UploadImage?.file || null,
+          product_count: countBySub[data.id] || 0,
+        };
+      })
+      .sort((a, b) => b.product_count - a.product_count || a.name.localeCompare(b.name));
+
+    res.json(result);
+  } catch (err) {
+    console.error('getItemSubCategoriesWithCounts error:', err);
+    res.status(500).json({ error: err.message });
+  }
+};
