@@ -153,6 +153,78 @@ exports.getStatesByCountry = async (req, res) => {
   }
 };
 
+// Cities that have approved sellers' products, with the product count.
+// Used by the /products page: city tabs (top cities) and the "Search City" box (?q=).
+// Optional filters keep the counts in step with the category the visitor is on:
+//   category_ids, subcategory_ids, item_category_ids, item_subcategory_ids (comma separated)
+//   q (city name contains), limit (default 15, max 100)
+exports.getProductCities = async (req, res) => {
+  try {
+    const { category_ids, subcategory_ids, item_category_ids, item_subcategory_ids, q } = req.query;
+    const csv = (value) => String(value).split(',').map((v) => v.trim()).filter(Boolean);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 15, 1), 100);
+
+    const productWhere = {
+      is_delete: 0,
+      is_approve: 1,
+      status: 1,
+      ...(category_ids && { category: csv(category_ids) }),
+      ...(subcategory_ids && { sub_category: csv(subcategory_ids) }),
+      ...(item_category_ids && { item_category_id: csv(item_category_ids) }),
+      ...(item_subcategory_ids && { item_subcategory_id: csv(item_subcategory_ids) }),
+    };
+
+    // Product count per seller city (only visible sellers, same rule as the products page)
+    const counts = await Products.findAll({
+      attributes: [
+        [col('Users.city'), 'city_id'],
+        [fn('COUNT', col('Products.product_id')), 'count'],
+      ],
+      include: [{
+        model: Users,
+        as: 'Users',
+        attributes: [],
+        required: true,
+        where: { status: 1, is_approve: 1, is_delete: 0, city: { [Op.and]: [{ [Op.ne]: null }, { [Op.ne]: '' }] } },
+      }],
+      where: productWhere,
+      group: ['Users.city'],
+      raw: true,
+    });
+    if (!counts.length) return res.json([]);
+
+    const countByCity = {};
+    counts.forEach((row) => { countByCity[String(row.city_id)] = parseInt(row.count, 10); });
+
+    const cityRows = await Cities.findAll({
+      where: {
+        id: { [Op.in]: Object.keys(countByCity).filter((id) => /^\d+$/.test(id)) },
+        ...(q && String(q).trim() ? { name: { [Op.like]: `%${String(q).trim()}%` } } : {}),
+      },
+      include: [{ model: States, as: 'States', attributes: ['id', 'name'], required: false }],
+    });
+
+    const result = cityRows
+      .map((city) => {
+        const row = city.toJSON();
+        return {
+          id: row.id,
+          name: row.name,
+          state_id: row.state_id,
+          state_name: row.States?.name || null,
+          product_count: countByCity[String(row.id)] || 0,
+        };
+      })
+      .sort((a, b) => b.product_count - a.product_count || a.name.localeCompare(b.name))
+      .slice(0, limit);
+
+    res.json(result);
+  } catch (err) {
+    console.error('getProductCities error:', err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
 exports.getCitiesByState = async (req, res) => {
   try {
     const { state_id } = req.params;
