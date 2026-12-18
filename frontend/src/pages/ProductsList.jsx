@@ -120,6 +120,7 @@ const ProductsList = () => {
   const [selectedCities, setSelectedCities] = useState([]);
   const [cityNames, setCityNames] = useState({});
   const [subCategoryCounts, setSubCategoryCounts] = useState([]);
+  const [fetchedNames, setFetchedNames] = useState({ icat: {}, isub: {} }); // names for chips when lists are not loaded
   const [companies, setCompanies] = useState([]);
   const [selectedCompanies, setSelectedCompanies] = useState([]);
   const [companiesSearchTerm, setCompaniesSearchTerm] = useState("");
@@ -904,7 +905,11 @@ const ProductsList = () => {
       (item) => Number(item.id) === Number(id)
     );
 
-    return fromSuggested?.name || '';
+    if (fromSuggested?.name) return fromSuggested.name;
+
+    // Sub categories loaded for the Related Category list (works on direct/reloaded URLs)
+    const fromCounts = (subCategoryCounts || []).find((item) => Number(item.id) === Number(id));
+    return fromCounts?.name || fetchedNames.isub[id] || '';
   };
 
   const getItemCategoryName = (id) => {
@@ -915,8 +920,33 @@ const ProductsList = () => {
       (item) => Number(item.item_category_id) === Number(id)
     );
 
-    return fromSuggested?.item_category_name || '';
+    if (fromSuggested?.item_category_name) return fromSuggested.item_category_name;
+
+    // Parent name resolved for the "Showing results for" heading
+    return fetchedNames.icat[id] || '';
   };
+  // Chips need names even on direct/reloaded URLs (?icat=..&isub=..) where the filter lists are empty
+  useEffect(() => {
+    const missingIsub = selectedItemSubCategories.filter((id) => !getItemSubCategoryName(id) && fetchedNames.isub[id] === undefined);
+    const missingIcat = selectedItemCategories.filter((id) => !getItemCategoryName(id) && fetchedNames.icat[id] === undefined);
+    if (!missingIsub.length && !missingIcat.length) return;
+    let cancelled = false;
+    (async () => {
+      const next = { icat: {}, isub: {} };
+      await Promise.all([
+        ...missingIsub.map(async (id) => {
+          try { next.isub[id] = (await axios.get(`${API_BASE_URL}/item_sub_category/${id}`)).data?.name || ''; } catch { next.isub[id] = ''; }
+        }),
+        ...missingIcat.map(async (id) => {
+          try { next.icat[id] = (await axios.get(`${API_BASE_URL}/item_category/${id}`)).data?.name || ''; } catch { next.icat[id] = ''; }
+        }),
+      ]);
+      if (!cancelled) setFetchedNames((prev) => ({ icat: { ...prev.icat, ...next.icat }, isub: { ...prev.isub, ...next.isub } }));
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedItemSubCategories, selectedItemCategories, subCategoryCounts, itemCategories, itemSubCategories, suggestedItemSubCategories]);
+
   const ProductSkeletonLoader = ({ count = 15, isListView = false }) => {
     const items = Array.from({ length: count });
 
