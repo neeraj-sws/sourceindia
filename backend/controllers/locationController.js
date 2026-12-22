@@ -199,14 +199,15 @@ exports.getProductCities = async (req, res) => {
     const countByCity = {};
     counts.forEach((row) => { countByCity[String(row.city_id)] = parseInt(row.count, 10); });
 
-    // Search City looks through every city (a city without products shows 0 and gives an empty list);
-    // the tabs only list cities that have products.
+    // Both the tabs and Search City only list cities that have products for the current filters
+    // (a city without products never appears; the one already chosen in the URL is kept via `ids`).
+    const withProducts = Object.keys(countByCity).filter((id) => /^\d+$/.test(id) && countByCity[id] > 0);
     const cityRows = await Cities.findAll({
-      where: searchText
-        ? { name: { [Op.like]: `%${searchText}%` } }
-        : { id: { [Op.in]: [...new Set([...Object.keys(countByCity).filter((id) => /^\d+$/.test(id)), ...pinnedIds])] } },
+      where: {
+        id: { [Op.in]: [...new Set([...withProducts, ...pinnedIds])] },
+        ...(searchText ? { name: { [Op.like]: `%${searchText}%` } } : {}),
+      },
       include: [{ model: States, as: 'States', attributes: ['id', 'name'], required: false }],
-      ...(searchText ? { limit: 300 } : {}),
     });
 
     const pinnedSet = new Set(pinnedIds);

@@ -137,7 +137,7 @@ const ProductsCityBar = ({ selectedCityId, filters, onSelect, onCityLoaded }) =>
         {open && text.length > 0 && (
           <ul className="city-suggest">
             {suggestions.length === 0 ? (
-              <li className="none">No city found</li>
+              <li className="none">No city with products found</li>
             ) : (
               suggestions.map((city, i) => (
                 <li
