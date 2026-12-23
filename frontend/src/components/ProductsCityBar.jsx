@@ -16,7 +16,7 @@ const SUGGEST_LIMIT = 8;
 //   filters         - { category, subCategory, itemCategory, itemSubCategory } arrays of selected ids
 //   onSelect(city)  - city = { id, name } or null (All India)
 //   onCityLoaded(city) - called with { id, name } when the name of the chosen city is known (e.g. from the URL)
-const ProductsCityBar = ({ selectedCityId, filters, onSelect, onCityLoaded }) => {
+const ProductsCityBar = ({ selectedCityId, selectedStateId, filters, onSelect, onCityLoaded }) => {
   const [tabs, setTabs] = useState([]);
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState([]);
@@ -39,27 +39,28 @@ const ProductsCityBar = ({ selectedCityId, filters, onSelect, onCityLoaded }) =>
 
   // City removed elsewhere (filter chip, Clear All): empty the Search City box too
   useEffect(() => {
-    if (!selectedCityId) setQuery("");
-  }, [selectedCityId]);
+    if (!selectedCityId && !selectedStateId) setQuery("");
+  }, [selectedCityId, selectedStateId]);
 
   // City tabs (top cities for the current category) - always includes the chosen city
   useEffect(() => {
     let cancelled = false;
-    const params = { ...JSON.parse(filterKey), limit: TAB_LIMIT };
+    const params = { ...JSON.parse(filterKey), limit: TAB_LIMIT, include_states: 1 };
     if (selectedCityId) params.ids = String(selectedCityId);
+    if (selectedStateId) params.state_ids = String(selectedStateId);
     axios
       .get(`${API_BASE_URL}/location/product-cities`, { params })
       .then((res) => {
         if (cancelled) return;
         const list = Array.isArray(res.data) ? res.data : [];
         setTabs(list);
-        const chosen = selectedCityId && list.find((c) => String(c.id) === String(selectedCityId));
+        const chosen = selectedCityId && list.find((c) => c.type !== "state" && String(c.id) === String(selectedCityId));
         if (chosen && onCityLoaded) onCityLoaded({ id: chosen.id, name: chosen.name });
       })
       .catch(() => { if (!cancelled) setTabs([]); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterKey, selectedCityId]);
+  }, [filterKey, selectedCityId, selectedStateId]);
 
   // Keep the chosen city's tab in view when the tab list is wider than the bar
   useEffect(() => {
@@ -72,7 +73,7 @@ const ProductsCityBar = ({ selectedCityId, filters, onSelect, onCityLoaded }) =>
         box.scrollTo({ left: Math.max(left - 60, 0), behavior: "smooth" });
       }
     }
-  }, [tabs, selectedCityId]);
+  }, [tabs, selectedCityId, selectedStateId]);
 
   // Search City suggestions
   useEffect(() => {
@@ -82,7 +83,7 @@ const ProductsCityBar = ({ selectedCityId, filters, onSelect, onCityLoaded }) =>
     const timer = setTimeout(() => {
       axios
         .get(`${API_BASE_URL}/location/product-cities`, {
-          params: { ...JSON.parse(filterKey), q: text, limit: SUGGEST_LIMIT },
+          params: { ...JSON.parse(filterKey), q: text, limit: SUGGEST_LIMIT, include_states: 1 },
         })
         .then((res) => { if (!cancelled) { setSuggestions(Array.isArray(res.data) ? res.data : []); setHighlight(-1); } })
         .catch(() => { if (!cancelled) setSuggestions([]); });
@@ -100,7 +101,7 @@ const ProductsCityBar = ({ selectedCityId, filters, onSelect, onCityLoaded }) =>
   const pick = (city) => {
     setQuery(city ? city.name : "");
     setOpen(false);
-    onSelect(city ? { id: city.id, name: city.name } : null);
+    onSelect(city ? { id: city.id, name: city.name, type: city.type === "state" ? "state" : "city" } : null);
   };
 
   const scrollTabs = (dir) => {
@@ -118,7 +119,10 @@ const ProductsCityBar = ({ selectedCityId, filters, onSelect, onCityLoaded }) =>
     }
   };
 
-  const noCity = !selectedCityId;
+  const noCity = !selectedCityId && !selectedStateId;
+  const isActive = (item) => (item.type === "state"
+    ? String(item.id) === String(selectedStateId)
+    : String(item.id) === String(selectedCityId));
   const text = query.trim();
 
   return (
@@ -143,11 +147,12 @@ const ProductsCityBar = ({ selectedCityId, filters, onSelect, onCityLoaded }) =>
             ) : (
               suggestions.map((city, i) => (
                 <li
-                  key={city.id}
+                  key={`${city.type}-${city.id}`}
                   className={i === highlight ? "hl" : ""}
                   onMouseDown={(e) => { e.preventDefault(); pick(city); }}
                 >
                   {city.name}
+                  {city.type === "state" ? <small className="text-muted"> (State)</small> : null}
                   {city.state_name && city.state_name !== city.name ? <small className="text-muted">, {city.state_name}</small> : null}
                   <small className="text-muted"> ({city.product_count})</small>
                 </li>
@@ -165,10 +170,11 @@ const ProductsCityBar = ({ selectedCityId, filters, onSelect, onCityLoaded }) =>
             <button type="button" className={noCity ? "active" : ""} onClick={() => pick(null)}>All India</button>
           </li>
           {tabs.map((city) => (
-            <li key={city.id}>
+            <li key={`${city.type}-${city.id}`}>
               <button
                 type="button"
-                className={String(city.id) === String(selectedCityId) ? "active" : ""}
+                className={`${isActive(city) ? "active" : ""} ${city.type === "state" ? "is-state" : ""}`.trim()}
+                title={city.type === "state" ? `${city.name} (State) - ${city.product_count} products` : `${city.name} - ${city.product_count} products`}
                 onClick={() => pick(city)}
               >
                 {city.name}

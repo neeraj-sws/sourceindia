@@ -344,3 +344,7 @@ a.product-row-cname:hover{color:#ff6600;text-decoration:none}
   .product-row-specs tr{margin-bottom:4px}
   .product-row-img{align-self:center}
 }
+
+/* State entries in the Location row */
+.city-tabs button.is-state::after{content:"State";margin-left:6px;font-size:10px;font-weight:600;color:#6b7280;background:#eef1f6;border-radius:8px;padding:1px 6px;vertical-align:middle}
+.city-tabs button.is-state.active::after{color:var(--primary-color);background:#e3ecfb}

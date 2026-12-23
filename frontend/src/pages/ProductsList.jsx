@@ -830,13 +830,19 @@ const ProductsList = () => {
       }
     }, 350);
   };
-  const handleCitySelect = (city) => {
+  const handleCitySelect = (loc) => {
     scrollToResults();
-    if (city) {
-      setCityNames((prev) => ({ ...prev, [city.id]: city.name }));
-      setSelectedCities([city.id]);
+    // The horizontal Location row holds states and cities; only one of them is active at a time
+    if (loc && loc.type === "state") {
+      setSelectedStates([loc.id]);
+      setSelectedCities([]);
+    } else if (loc) {
+      setCityNames((prev) => ({ ...prev, [loc.id]: loc.name }));
+      setSelectedCities([loc.id]);
+      setSelectedStates([]);
     } else {
       setSelectedCities([]);
+      setSelectedStates([]);
     }
   };
   const handleCityLoaded = (city) => {
@@ -1460,6 +1466,7 @@ const ProductsList = () => {
             )}
             <ProductsCityBar
               selectedCityId={selectedCities[0] || null}
+              selectedStateId={selectedStates[0] || null}
               filters={{
                 category: selectedCategories,
                 subCategory: selectedSubCategories,
@@ -1969,13 +1976,15 @@ const ProductsList = () => {
                 ) : (
                   <div className="col-12">
                     <p className="text-center">
-                      {selectedCities.length > 0
+                      {selectedStates.length > 0 && selectedCities.length === 0
+                        ? `No products found in ${getNameById(states, selectedStates[0]) || "this state"} for the selected filters.`
+                        : selectedCities.length > 0
                         ? `No products found${cityNames[selectedCities[0]] ? ` in ${cityNames[selectedCities[0]]}` : " in this city"} for the selected category.`
                         : hasActiveFilters ? "No products match the selected filters." : "No products found."}
                     </p>
-                    {selectedCities.length > 0 && (
+                    {(selectedCities.length > 0 || selectedStates.length > 0) && (
                       <p className="text-center">
-                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setSelectedCities([])}>
+                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => { setSelectedCities([]); setSelectedStates([]); }}>
                           Show all India
                         </button>
                       </p>

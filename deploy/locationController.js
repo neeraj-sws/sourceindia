@@ -161,7 +161,8 @@ exports.getStatesByCountry = async (req, res) => {
 //   ids (comma separated city ids that must always be in the answer, even with 0 products, e.g. the city in the URL)
 exports.getProductCities = async (req, res) => {
   try {
-    const { category_ids, subcategory_ids, item_category_ids, item_subcategory_ids, q, ids, search, keyword_ids } = req.query;
+    const { category_ids, subcategory_ids, item_category_ids, item_subcategory_ids, q, ids, search, keyword_ids, include_states, state_ids } = req.query;
+    const withStates = String(include_states || '') === '1';
     const csv = (value) => String(value).split(',').map((v) => v.trim()).filter(Boolean);
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 15, 1), 100);
 
@@ -197,8 +198,31 @@ exports.getProductCities = async (req, res) => {
       raw: true,
     });
     const pinnedIds = ids ? csv(ids).filter((id) => /^\d+$/.test(id)) : [];
+    const pinnedStateIds = state_ids ? csv(state_ids).filter((id) => /^\d+$/.test(id)) : [];
     const searchText = q && String(q).trim() ? String(q).trim() : '';
-    if (!counts.length && !pinnedIds.length && !searchText) return res.json([]);
+
+    // States that have products for the same filters (only when asked: the horizontal Location row)
+    const countByState = {};
+    if (withStates) {
+      const stateCounts = await Products.findAll({
+        attributes: [
+          [col('Users.state'), 'state_id'],
+          [fn('COUNT', col('Products.product_id')), 'count'],
+        ],
+        include: [{
+          model: Users,
+          as: 'Users',
+          attributes: [],
+          required: true,
+          where: { status: 1, is_approve: 1, is_delete: 0, state: { [Op.and]: [{ [Op.ne]: null }, { [Op.ne]: '' }] } },
+        }],
+        where: productWhere,
+        group: ['Users.state'],
+        raw: true,
+      });
+      stateCounts.forEach((row) => { countByState[String(row.state_id)] = parseInt(row.count, 10); });
+    }
+    if (!counts.length && !Object.keys(countByState).length && !pinnedIds.length && !pinnedStateIds.length && !searchText) return res.json([]);
 
     const countByCity = {};
     counts.forEach((row) => { countByCity[String(row.city_id)] = parseInt(row.count, 10); });
@@ -234,9 +258,25 @@ exports.getProductCities = async (req, res) => {
     // Ranked by product count; a pinned city (the one in the URL) keeps its rank, and is added at the end
     // only when it is outside the top list (e.g. a city with 0 products for this category).
     const top = sorted.slice(0, limit);
-    const result = [...top, ...sorted.filter((c) => pinnedSet.has(String(c.id)) && !top.some((t) => t.id === c.id))];
+    const cityResult = [...top, ...sorted.filter((c) => pinnedSet.has(String(c.id)) && !top.some((t) => t.id === c.id))]
+      .map((c) => ({ ...c, type: 'city' }));
+    if (!withStates) return res.json(cityResult);
 
-    res.json(result);
+    // States: every state with products (all of them in the tabs; matching ones when searching).
+    // A city that has the same name as a listed state is dropped, so the same name never shows twice.
+    const stateIdList = [...new Set([...Object.keys(countByState).filter((id) => /^\d+$/.test(id) && countByState[id] > 0), ...pinnedStateIds])];
+    const stateRows = stateIdList.length ? await States.findAll({
+      where: { id: { [Op.in]: stateIdList }, ...(searchText ? { name: { [Op.like]: `%${searchText}%` } } : {}) },
+      attributes: ['id', 'name'],
+    }) : [];
+    const stateResult = stateRows.map((st) => ({
+      id: st.id, name: st.name, state_id: st.id, state_name: null, type: 'state',
+      product_count: countByState[String(st.id)] || 0,
+    })).sort((a, b) => b.product_count - a.product_count || a.name.localeCompare(b.name));
+    const stateNames = new Set(stateResult.map((st) => st.name.trim().toLowerCase()));
+    const citiesOnly = cityResult.filter((c) => !stateNames.has(c.name.trim().toLowerCase()));
+    res.json(searchText ? [...citiesOnly, ...stateResult].sort((a, b) => b.product_count - a.product_count).slice(0, limit)
+      : [...citiesOnly, ...stateResult]);
   } catch (err) {
     console.error('getProductCities error:', err);
     res.status(500).json({ error: err.message });
