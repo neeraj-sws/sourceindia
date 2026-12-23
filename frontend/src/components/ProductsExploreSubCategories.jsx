@@ -67,7 +67,7 @@ export const RelatedCategoryList = ({ parentName, parentTotal, items, selectedId
   return (
     <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside" id={RELATED_BLOCK_ID}>
       <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
-        Related Category <small className="opacity-75">(Item Sub Categories)</small>
+        Related Category
       </h3>
       {showSearch && (
         <div className="subcat-search">

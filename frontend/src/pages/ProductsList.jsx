@@ -862,9 +862,10 @@ const ProductsList = () => {
   const isParentSearch = itemCategoryIds.length > 0 && selectedItemSubCategories.length === 0;
   const isSubCategorySearch = itemCategoryIds.length > 0 && selectedItemSubCategories.length > 0;
   const subCategoriesWithProducts = subCategoryCounts.filter((sub) => sub.product_count > 0);
-  // "Explore by Products" shows by default: on the plain page (all Item Sub Categories), on a text search that matches
-  // an Item Category and when an Item Category is chosen - until an Item Sub Category itself is chosen.
-  const showExplore = selectedItemSubCategories.length === 0 && (isParentSearch || allRelatedMode || Boolean(searchRelatedId));
+  // "Explore by Products" only shows when the visitor searches for an Item Category (chosen Item Category, or a text search
+  // that matches one) - not on the plain page. Once an Item Sub Category is chosen it is hidden and the sibling sub
+  // categories are listed in the left "Related Category" box instead.
+  const showExplore = selectedItemSubCategories.length === 0 && (isParentSearch || Boolean(searchRelatedId));
   const exploreCards = showExplore ? subCategoriesWithProducts : [];
   // The sidebar lists the Item Sub Categories of the Item Category (parent search) or all siblings (sub search) that have
   // products (most first). Ones with 0 products are never shown; the chosen one stays visible in the Filter chips.
