@@ -798,6 +798,7 @@ const ProductsList = () => {
   const itemCategoryIds = selectedItemCategories.map(Number).filter((n) => Number.isInteger(n) && n > 0);
   const singleItemCategoryId = itemCategoryIds.length === 1 ? itemCategoryIds[0] : null;
   const cityKey = selectedCities.join(",");
+  const stateKey = selectedStates.join(",");
   // No Item Category chosen yet but the search text matches one: its Item Sub Categories still fill the sidebar.
   const searchRelatedId = (selectedItemCategories.length === 0 && selectedItemSubCategories.length === 0
     && searchTerm.trim().length >= 2) ? searchMatchedItemCategoryId : null;
@@ -814,17 +815,18 @@ const ProductsList = () => {
     axios
       .get(`${API_BASE_URL}/item_sub_category/with-counts`, {
         params: countsItemCategoryId
-          ? { item_category_id: countsItemCategoryId, ...(cityKey ? { user_city: cityKey } : {}) }
+          ? { item_category_id: countsItemCategoryId, ...(cityKey ? { user_city: cityKey } : {}), ...(stateKey ? { user_state: stateKey } : {}) }
           : {
             ...(catKey ? { category_ids: catKey } : {}),
             ...(subKey ? { subcategory_ids: subKey } : {}),
             ...(cityKey ? { user_city: cityKey } : {}),
+            ...(stateKey ? { user_state: stateKey } : {}),
           },
       })
       .then((res) => { if (!cancelled) setSubCategoryCounts(Array.isArray(res.data) ? res.data : []); })
       .catch(() => { if (!cancelled) setSubCategoryCounts([]); });
     return () => { cancelled = true; };
-  }, [countsItemCategoryId, allRelatedMode, catKey, subKey, cityKey]);
+  }, [countsItemCategoryId, allRelatedMode, catKey, subKey, cityKey, stateKey]);
 
   // After choosing a city / sub category on a phone (or from far down the page) bring the results back into view.
   const scrollToResults = () => {

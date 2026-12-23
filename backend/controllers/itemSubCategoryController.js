@@ -736,6 +736,9 @@ exports.getItemSubCategoriesWithCounts = async (req, res) => {
     const cityIds = req.query.user_city
       ? String(req.query.user_city).split(',').map((v) => v.trim()).filter(Boolean)
       : [];
+    const stateIds = req.query.user_state
+      ? String(req.query.user_state).split(',').map((v) => v.trim()).filter(Boolean)
+      : [];
     // Without item_category_id (plain /products page): every Item Sub Category that has approved products,
     // optionally narrowed by category_ids / subcategory_ids.
     const productWhere = { status: 1, is_approve: 1, is_delete: 0 };
@@ -762,6 +765,7 @@ exports.getItemSubCategoriesWithCounts = async (req, res) => {
           is_approve: 1,
           is_delete: 0,
           ...(cityIds.length ? { city: { [Op.in]: cityIds } } : {}),
+          ...(stateIds.length ? { state: { [Op.in]: stateIds } } : {}),
         },
       }],
       where: productWhere,
