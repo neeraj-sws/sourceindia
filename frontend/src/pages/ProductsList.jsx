@@ -630,6 +630,13 @@ const ProductsList = () => {
       });
       if (requestId !== productsRequestIdRef.current) return;
       const newProducts = res.data.products || [];
+      // A chosen city/state with nothing for the current filters is never left as an empty page:
+      // the location is dropped and the results are shown for All India (the Location row then re-reads its counts).
+      if (!append && Number(res.data.total) === 0 && (selectedCities.length > 0 || selectedStates.length > 0)) {
+        setSelectedCities([]);
+        setSelectedStates([]);
+        return;
+      }
       setProductsTotal(res.data.total);
       if (!append) setSearchMeta(res.data.search_meta || null);
       if (append) {
