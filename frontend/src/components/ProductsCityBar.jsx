@@ -31,6 +31,8 @@ const ProductsCityBar = ({ selectedCityId, filters, onSelect, onCityLoaded }) =>
     if (filters?.subCategory?.length) params.subcategory_ids = filters.subCategory.join(",");
     if (filters?.itemCategory?.length) params.item_category_ids = filters.itemCategory.join(",");
     if (filters?.itemSubCategory?.length) params.item_subcategory_ids = filters.itemSubCategory.join(",");
+    if (filters?.search) params.search = filters.search;
+    if (filters?.keywordIds?.length) params.keyword_ids = filters.keywordIds.join(",");
     return params;
   };
   const filterKey = JSON.stringify(filterParams());

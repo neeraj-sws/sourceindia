@@ -1243,6 +1243,43 @@ const buildFrontProductSearch = ({ search, prepared, keywordMatchConditions, wit
   return { whereOr, order: literal(`CASE ${caseSql} ELSE 4 END`) };
 };
 
+// Same Product Title / keyword matching as the website products list, as a Sequelize condition on Products.
+// Used by the city list so its counts follow what is typed in Product Title. Returns null for no search.
+exports.buildFrontSearchCondition = async (search, keywordIds) => {
+  const text = String(search || '').trim();
+  if (!text) return null;
+  const keywordIdsArray = (keywordIds ? parseCsv(keywordIds) : []).map(Number).filter((id) => Number.isInteger(id) && id > 0);
+  let keywordItemCategoryIds = [];
+  let keywordItemSubCategoryIds = [];
+  if (keywordIdsArray.length > 0) {
+    try {
+      await ensureKeywordItemCategoryColumn();
+      const rows = await ProductKeywordCategory.findAll({
+        where: { id: { [Op.in]: keywordIdsArray }, item_subcategory_id: 0, item_category_id: { [Op.gt]: 0 } },
+        attributes: ['item_category_id'],
+        raw: true,
+      });
+      keywordItemCategoryIds = [...new Set(rows.map((row) => Number(row.item_category_id)))];
+    } catch (err) {
+      console.error('Item Category keywords skipped in buildFrontSearchCondition:', err.message);
+    }
+    const mainRows = await ProductKeyword.findAll({
+      where: { id: { [Op.in]: keywordIdsArray }, is_main: 1, item_subcategory_id: { [Op.gt]: 0 } },
+      attributes: ['item_subcategory_id'],
+      raw: true,
+    });
+    keywordItemSubCategoryIds = [...new Set(mainRows.map((row) => Number(row.item_subcategory_id)))];
+  }
+  const keywordMatchConditions = keywordIdsArray.length > 0 ? [
+    { keyword_id: { [Op.in]: keywordIdsArray } },
+    ...(keywordItemCategoryIds.length ? [{ item_category_id: { [Op.in]: keywordItemCategoryIds } }] : []),
+    ...(keywordItemSubCategoryIds.length ? [{ item_subcategory_id: { [Op.in]: keywordItemSubCategoryIds } }] : []),
+  ] : [];
+  const prepared = await prepareSearchQuery(text);
+  const built = buildFrontProductSearch({ search: text, prepared, keywordMatchConditions, withDescription: false });
+  return { [Op.or]: built.whereOr };
+};
+
 exports.getAllProducts = async (req, res) => {
   try {
     const isDebug = String(req.query.debug ?? '') === '1' || String(req.query.debug ?? '').toLowerCase() === 'true';

@@ -81,7 +81,7 @@ const ProductsList = () => {
   // true once the visitor types in the sidebar "Product Title" box: then the text is a title filter that works together
   // with every other filter (also with a chosen Item Sub Category). Reset by a new search from the header / URL.
   const [titleTyped, setTitleTyped] = useState(false);
-  const [, setResolvedKeywordIds] = useState([]);
+  const [resolvedKeywordIds, setResolvedKeywordIds] = useState([]);
   const [suggestedItemSubCategories, setSuggestedItemSubCategories] = useState([]);
   // Item Category of an Item Category keyword search, offered as an "All <name>" chip.
   const [suggestedItemCategory, setSuggestedItemCategory] = useState(null);
@@ -1332,7 +1332,7 @@ const ProductsList = () => {
                   </div>
                 </div>
               )}
-              <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
+              <div className="d-none mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
                 <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
                   State
                 </h3>
@@ -1465,6 +1465,8 @@ const ProductsList = () => {
                 subCategory: selectedSubCategories,
                 itemCategory: selectedItemCategories,
                 itemSubCategory: selectedItemSubCategories,
+                search: (selectedItemSubCategories.length > 0 && !titleTyped) ? "" : searchTerm.trim(),
+                keywordIds: (selectedItemSubCategories.length > 0 && !titleTyped) ? [] : resolvedKeywordIds,
               }}
               onSelect={handleCitySelect}
               onCityLoaded={handleCityLoaded}
@@ -1712,7 +1714,7 @@ const ProductsList = () => {
               </div>
             )}
 
-            {searchTerm.trim().length >= 2 && (suggestedItemSubCategories.length > 0 || selectedItemSubCategories.length > 0 || suggestedItemCategory) && (
+            {false && searchTerm.trim().length >= 2 && (suggestedItemSubCategories.length > 0 || selectedItemSubCategories.length > 0 || suggestedItemCategory) && (
               <div className="mb-3 border px-3 py-2 bg-white rounded-2">
                 <div className="d-flex align-items-center gap-2 flex-wrap">
                   <strong>Suggested</strong>

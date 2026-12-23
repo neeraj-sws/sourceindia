@@ -161,7 +161,7 @@ exports.getStatesByCountry = async (req, res) => {
 //   ids (comma separated city ids that must always be in the answer, even with 0 products, e.g. the city in the URL)
 exports.getProductCities = async (req, res) => {
   try {
-    const { category_ids, subcategory_ids, item_category_ids, item_subcategory_ids, q, ids } = req.query;
+    const { category_ids, subcategory_ids, item_category_ids, item_subcategory_ids, q, ids, search, keyword_ids } = req.query;
     const csv = (value) => String(value).split(',').map((v) => v.trim()).filter(Boolean);
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 15, 1), 100);
 
@@ -174,6 +174,10 @@ exports.getProductCities = async (req, res) => {
       ...(item_category_ids && { item_category_id: csv(item_category_ids) }),
       ...(item_subcategory_ids && { item_subcategory_id: csv(item_subcategory_ids) }),
     };
+    // Product Title typed on the page: the counts follow it, so a city with no match never shows
+    const { buildFrontSearchCondition } = require('./productsController');
+    const searchCondition = await buildFrontSearchCondition(search, keyword_ids);
+    if (searchCondition) productWhere[Op.and] = [searchCondition];
 
     // Product count per seller city (only visible sellers, same rule as the products page)
     const counts = await Products.findAll({
