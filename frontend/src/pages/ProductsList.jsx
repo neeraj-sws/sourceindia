@@ -1049,9 +1049,10 @@ const ProductsList = () => {
                   &times;
                 </button>
               </div>
-              <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
-                <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
-                  Product Title
+              <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside search-highlight-box">
+                <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2 d-flex align-items-center justify-content-between gap-2">
+                  <span>Search Products</span>
+                  <span className="search-here-badge">Search here</span>
                 </h3>
                 <div className="input-group flex-nowrap ps-2 pe-4">
                   <i className="bx bx-search input-group-text" />
@@ -1060,7 +1061,7 @@ const ProductsList = () => {
                     className="form-control"
                     value={searchInput}
                     onInput={handleSearch}
-                    placeholder="Search products..."
+                    placeholder="Product, item or category..."
                   />
                 </div>
               </div>
