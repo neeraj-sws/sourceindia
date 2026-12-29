@@ -917,6 +917,15 @@ const ProductsList = () => {
     setSelectedCities([]);
     setSelectedCompanies([]);
     setItemCategoryChipActive(false);
+    // Clear All also empties the search text (page shows the default selection again).
+    if (debounceTimeout.current) clearTimeout(debounceTimeout.current);
+    pickedKeywordRef.current = null;
+    setSearchInput("");
+    setSearchTerm("");
+    setTitleTyped(false);
+    setResolvedKeywordIds([]);
+    setSuggestedItemSubCategories([]);
+    setSuggestedItemCategory(null);
   };
 
   const getNameById = (array, id) => {
