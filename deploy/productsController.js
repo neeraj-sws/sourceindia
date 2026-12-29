@@ -1444,6 +1444,40 @@ exports.getAllProducts = async (req, res) => {
       // Website list: only Active + Approved products, even if the caller leaves these query params out.
       Object.assign(productWhereClause, LIVE_PRODUCT_WHERE);
     }
+    // Website product page with no search and no filter: a small selection instead of the whole catalogue.
+    // Featured / gold products first, then the newest, at most one product per company so it is varied.
+    const DEFAULT_VIEW_LIMIT = 15;
+    const hasAnyFilter = ['search', 'title', 'keyword_ids', 'category', 'sub_category', 'company_id', 'item_category_id',
+      'item_subcategory_id', 'item_id', 'user_state', 'user_city'].some((key) => String(req.query[key] ?? '').trim() !== '');
+    let defaultView = null;
+    if (isTruthyQueryFlag(is_front) && String(req.query.default_view || '') === '1' && !hasAnyFilter) {
+      const visibleSeller = { model: Users, as: 'Users', attributes: [], required: true, where: userWhereClause };
+      const fullTotal = await Products.count({ where: productWhereClause, include: [visibleSeller] });
+      const candidates = await Products.findAll({
+        attributes: ['id', 'company_id'],
+        where: productWhereClause,
+        include: [visibleSeller],
+        order: [['is_featured', 'DESC'], ['is_gold', 'DESC'], ['created_at', 'DESC'], ['id', 'DESC']],
+        limit: 400,
+        raw: true,
+      });
+      const picked = [];
+      const seenCompanies = new Set();
+      candidates.forEach((row) => {
+        if (picked.length < DEFAULT_VIEW_LIMIT && !seenCompanies.has(row.company_id)) {
+          seenCompanies.add(row.company_id);
+          picked.push(row.id);
+        }
+      });
+      candidates.forEach((row) => {
+        if (picked.length < DEFAULT_VIEW_LIMIT && !picked.includes(row.id)) picked.push(row.id);
+      });
+      if (picked.length) {
+        productWhereClause.id = { [Op.in]: picked };
+        if (!sort_by) order = [[sequelize.literal(`FIELD(\`Products\`.\`product_id\`, ${picked.map(Number).join(',')})`), 'ASC']];
+        defaultView = { full_total: fullTotal, shown: picked.length };
+      }
+    }
     const productQuery = {
       where: productWhereClause,
       order,
@@ -1556,6 +1590,7 @@ exports.getAllProducts = async (req, res) => {
     res.json({
       total: count,
       products: modifiedProducts,
+      ...(defaultView ? { default_view: true, full_total: defaultView.full_total } : {}),
       ...(frontSearch ? {
         search_meta: {
           corrected_query: frontSearch.prepared.corrected,

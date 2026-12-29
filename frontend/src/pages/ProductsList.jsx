@@ -127,6 +127,7 @@ const ProductsList = () => {
   const [productsTotal, setProductsTotal] = useState(0);
   // What the search actually looked for (spelling fix / synonyms), from the products API.
   const [searchMeta, setSearchMeta] = useState(null);
+  const [defaultView, setDefaultView] = useState(null); // { fullTotal } while the small default selection is shown
   const [sortBy, setSortBy] = useState("");
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
@@ -162,7 +163,7 @@ const ProductsList = () => {
     setSuggestedItemSubCategories([]);
     setSuggestedItemCategory(null);
     setItemCategoryChipActive(false);
-  }, [searchParams]);
+  }, [searchParams, location.key]);
 
   useEffect(() => {
     setFiltersReady(false);
@@ -242,7 +243,7 @@ const ProductsList = () => {
         setFiltersReady(true); // ✅ important
       }
     })();
-  }, [location.search]);
+  }, [location.search, location.key]);
 
   const filteredCategories = categories.filter((cat) =>
     cat.name.toLowerCase().includes(categorySearchTerm)
@@ -613,6 +614,11 @@ const ProductsList = () => {
       if (sortBy) {
         url += `&sort_by=${sortBy}`;
       }
+      // No search text and no filter at all: ask for the small default selection, not the whole catalogue.
+      const nothingChosen = !searchTerm.trim() && selectedCategories.length === 0 && selectedSubCategories.length === 0
+        && selectedItemCategories.length === 0 && selectedItemSubCategories.length === 0 && selectedItems.length === 0
+        && selectedStates.length === 0 && selectedCities.length === 0 && selectedCompanies.length === 0;
+      if (nothingChosen && pageNumber === 1) url += `&default_view=1`;
       // Add searchTerm to server-side query
       if (effectiveSearchTerm && effectiveSearchTerm.trim() !== "") {
         url += `&search=${encodeURIComponent(effectiveSearchTerm)}`;
@@ -639,6 +645,7 @@ const ProductsList = () => {
       }
       setProductsTotal(res.data.total);
       if (!append) setSearchMeta(res.data.search_meta || null);
+      if (!append) setDefaultView(res.data.default_view ? { fullTotal: Number(res.data.full_total) || 0 } : null);
       if (append) {
         setProductsData((prev) => [...prev, ...newProducts]);
       } else {
@@ -723,6 +730,7 @@ const ProductsList = () => {
     const picked = pickedKeywordRef.current;
     if (!(picked && picked.search === trimmedSearch)) params.delete("keyword_id");
 
+    window.dispatchEvent(new CustomEvent("si:products-search", { detail: trimmedSearch }));
     const next = `${url.pathname}${params.toString() ? `?${params.toString()}` : ""}`;
     if (next !== `${window.location.pathname}${window.location.search}`) {
       window.history.replaceState(window.history.state, "", next);
@@ -1067,7 +1075,7 @@ const ProductsList = () => {
               </div>
               <RelatedCategoryList
                 parentName={parentCategoryName}
-                parentTotal={isParentSearch || allRelatedMode ? productsTotal : null}
+                parentTotal={isParentSearch || allRelatedMode ? (defaultView ? defaultView.fullTotal : productsTotal) : null}
                 items={relatedItems}
                 selectedIds={selectedItemSubCategories}
                 parentActive={isParentSearch || allRelatedMode}
@@ -1694,7 +1702,9 @@ const ProductsList = () => {
                 </ul>
               </div>
               <div className="ms-auto d-flex gap-2 align-items-center justify-content-between mobileblock">
-                <p className="mb-0 text-nowrap">{productsTotal} Products</p>
+                <p className="mb-0 text-nowrap">
+                  {defaultView ? `Showing ${productsTotal} of ${defaultView.fullTotal} Products` : `${productsTotal} Products`}
+                </p>
                 <div className="text-end d-lg-none d-sm-block d-none">
                   <button
                     className="filterbutton btn btn-primary"

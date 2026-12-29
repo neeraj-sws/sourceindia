@@ -46,6 +46,12 @@ const FrontHeader = () => {
     );
     setSearchQuery(displaySearch);
   }, [location]);
+  // The products page changes its address without telling the router: keep the header box in step.
+  useEffect(() => {
+    const onProductsSearch = (e) => setSearchQuery(normalizeSearchValue(e.detail || ""));
+    window.addEventListener("si:products-search", onProductsSearch);
+    return () => window.removeEventListener("si:products-search", onProductsSearch);
+  }, []);
   /* ================= SITE SETTINGS ================= */
   useEffect(() => {
     if (!loading && siteSettings) {
