@@ -3076,3 +3076,15 @@ button.nav-link:hover {
         margin-right: 0 !important;
     }
 }
+
+/* Header Search button keeps its colour while pressed / focused (Bootstrap turned it white) */
+.search-bar-front .search-btn:hover,
+.search-bar-front .search-btn:focus,
+.search-bar-front .search-btn:focus-visible,
+.search-bar-front .search-btn:active,
+.search-bar-front .search-btn:first-child:active {
+    background: var(--primary-color);
+    color: var(--color-white);
+    border-color: var(--primary-color);
+    box-shadow: none;
+}
