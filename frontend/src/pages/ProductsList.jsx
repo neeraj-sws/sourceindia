@@ -557,7 +557,7 @@ const ProductsList = () => {
   }, [suggestedItemSubCategories, searchTerm, selectedItemSubCategories.length]);
 
   const fetchProducts = useCallback(async (pageNumber = 1, append = false) => {
-    if ((append && scrollLoadingRef.current) || (!append && loadingRef.current)) return;
+    if (append && scrollLoadingRef.current) return; // a newer list request replaces an older one (request id below)
     const requestId = ++productsRequestIdRef.current;
 
     if (append) {
@@ -760,11 +760,23 @@ const ProductsList = () => {
   const handleSearch = (e) => {
     const value = e.target.value;
     setSearchInput(value);
-    setTitleTyped(true);
     if (debounceTimeout.current) {
       clearTimeout(debounceTimeout.current);
     }
     debounceTimeout.current = setTimeout(() => {
+      // A new Product Title search starts fresh: earlier category / location / company filters are dropped
+      // (also when the same text is pasted again or the box is cleared) and the list refreshes by itself.
+      setSelectedCategories([]);
+      setSelectedSubCategories([]);
+      setSelectedItemCategories([]);
+      setSelectedItemSubCategories([]);
+      setSelectedItems([]);
+      setSelectedStates([]);
+      setSelectedCities([]);
+      setSelectedCompanies([]);
+      setItemCategoryChipActive(false);
+      setTitleTyped(false);
+      pickedKeywordRef.current = null;
       setSearchTerm(value);
     }, 700); // 700ms debounce
   };
