@@ -4,6 +4,7 @@ const itemSubCategoryController = require('../controllers/itemSubCategoryControl
 
 router.post('/', itemSubCategoryController.createItemSubCategory);
 router.get('/count', itemSubCategoryController.getItemSubCategoryCount);
+router.get('/with-counts', itemSubCategoryController.getItemSubCategoriesWithCounts);
 router.get('/', itemSubCategoryController.getAllItemSubCategory);
 router.get('/server-side', itemSubCategoryController.getAllItemSubCategoryServerSide);
 router.get('/product-bar-graph', itemSubCategoryController.getItemSubCategoryBarGraph);

@@ -67,6 +67,7 @@ const basePath = '/v2'; // All APIs will start with /v2
 // Register adminEnquiriesRoutes after app and basePath are defined
 const adminEnquiriesRoutes = require('./routes/adminEnquiriesRoutes');
 const { ensureSlugIndexes } = require('./utils/categorySlug');
+const { ensureLocationIndexes } = require('./utils/locationIndexes');
 app.use(basePath + '/api/admin', adminEnquiriesRoutes);
 // Companies route (must be after app is defined)
 
@@ -167,5 +168,9 @@ sequelize
     app.listen(5000, () =>
       console.log('Server running on http://localhost:5000' + basePath)
     );
+    // After start-up, so a slow ALTER TABLE on a big table never delays the server.
+    ensureLocationIndexes(sequelize)
+      .then((added) => { if (added.length) console.log(`Location filter index added: ${added.join(', ')}`); })
+      .catch((err) => console.error('Location index check skipped:', err.parent?.sqlMessage || err.message));
   })
   .catch((err) => console.error('DB connection error:', err));

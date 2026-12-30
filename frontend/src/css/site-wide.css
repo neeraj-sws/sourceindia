@@ -1,0 +1,11 @@
+/* Wider main container for the public website on large screens (Bootstrap stops at 1320px).
+   Only from 1400px up, so phones, tablets and laptops keep their current layout.
+   Applied through the "site-wide" class that FrontLayout puts on <body> (not for the logged-in user dashboard). */
+@media (min-width: 1400px) {
+  body.site-wide .container,
+  body.site-wide .container-xxl { max-width: 1440px; }
+}
+@media (min-width: 1700px) {
+  body.site-wide .container,
+  body.site-wide .container-xxl { max-width: 1560px; }
+}

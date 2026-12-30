@@ -6,10 +6,12 @@ const ImageWithFallback = lazy(() => import('../admin/common/ImageWithFallback')
 import { Link, useSearchParams } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 import EnquiryForm from "./EnquiryForm";
+import ProductsCityBar from "../components/ProductsCityBar";
+import { ExploreByProducts, RelatedCategoryList } from "../components/ProductsExploreSubCategories";
 
 // Sidebar filters and sort kept in the URL (?cat=1,2&state=5&sort=newest) so Back, refresh and
 // shared links show the same list.
-const URL_FILTER_KEYS = ["cat", "sub", "icat", "isub", "state", "company", "sort"];
+const URL_FILTER_KEYS = ["cat", "sub", "icat", "isub", "state", "city", "company", "sort"];
 const parseIdList = (value) => String(value || "")
   .split(",")
   .map(Number)
@@ -76,10 +78,15 @@ const ProductsList = () => {
   const [productsData, setProductsData] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [searchInput, setSearchInput] = useState("");
-  const [, setResolvedKeywordIds] = useState([]);
+  // true once the visitor types in the sidebar "Product Title" box: then the text is a title filter that works together
+  // with every other filter (also with a chosen Item Sub Category). Reset by a new search from the header / URL.
+  const [titleTyped, setTitleTyped] = useState(false);
+  const [resolvedKeywordIds, setResolvedKeywordIds] = useState([]);
   const [suggestedItemSubCategories, setSuggestedItemSubCategories] = useState([]);
   // Item Category of an Item Category keyword search, offered as an "All <name>" chip.
   const [suggestedItemCategory, setSuggestedItemCategory] = useState(null);
+  // Item Category the typed search text matches (e.g. "PCB"); feeds the sidebar Related Category list
+  const [searchMatchedItemCategoryId, setSearchMatchedItemCategoryId] = useState(null);
   const [itemCategoryChipActive, setItemCategoryChipActive] = useState(false);
   const debounceTimeout = useRef();
   const suggestionRequestIdRef = useRef(0);
@@ -110,18 +117,23 @@ const ProductsList = () => {
   const [states, setStates] = useState([]);
   const [selectedStates, setSelectedStates] = useState([]);
   const [statesSearchTerm, setStatesSearchTerm] = useState("");
+  const [selectedCities, setSelectedCities] = useState([]);
+  const [cityNames, setCityNames] = useState({});
+  const [subCategoryCounts, setSubCategoryCounts] = useState([]);
+  const [fetchedNames, setFetchedNames] = useState({ icat: {}, isub: {} }); // names for chips when lists are not loaded
   const [companies, setCompanies] = useState([]);
   const [selectedCompanies, setSelectedCompanies] = useState([]);
   const [companiesSearchTerm, setCompaniesSearchTerm] = useState("");
   const [productsTotal, setProductsTotal] = useState(0);
   // What the search actually looked for (spelling fix / synonyms), from the products API.
   const [searchMeta, setSearchMeta] = useState(null);
+  const [defaultView, setDefaultView] = useState(null); // { fullTotal } while the small default selection is shown
   const [sortBy, setSortBy] = useState("");
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [scrollLoading, setScrollLoading] = useState(false);
-  const [isListView, setIsListView] = useState(false);
+  const [isListView, setIsListView] = useState(true);
 
   const location = useLocation();
   const [showFilter, setShowFilter] = useState(false);
@@ -142,6 +154,7 @@ const ProductsList = () => {
 
     setSearchTerm(searchValue);
     setSearchInput(searchValue);
+    setTitleTyped(false);
 
     // Prevent stale suggestion filter from previous search term.
     setSelectedItemSubCategories([]);
@@ -150,7 +163,7 @@ const ProductsList = () => {
     setSuggestedItemSubCategories([]);
     setSuggestedItemCategory(null);
     setItemCategoryChipActive(false);
-  }, [searchParams]);
+  }, [searchParams, location.key]);
 
   useEffect(() => {
     setFiltersReady(false);
@@ -168,8 +181,11 @@ const ProductsList = () => {
         setSelectedSubCategories(parseIdList(queryParams.get("sub")));
         setSelectedItemCategories(parseIdList(queryParams.get("icat")));
         setSelectedItemSubCategories(parseIdList(queryParams.get("isub")));
+        // A reloaded link with both a search text and an Item Sub Category: keep both as filters (the page wrote it that way).
+        setTitleTyped(Boolean((queryParams.get("search") || "").trim()) && parseIdList(queryParams.get("isub")).length > 0);
         setSelectedItems([]);
         setSelectedStates(parseIdList(queryParams.get("state")));
+        setSelectedCities(parseIdList(queryParams.get("city")).slice(0, 1));
         setSelectedCompanies(parseIdList(queryParams.get("company")));
         const sort = queryParams.get("sort") || "";
         setSortBy(["a_to_z", "z_to_a", "newest"].includes(sort) ? sort : "");
@@ -195,6 +211,7 @@ const ProductsList = () => {
       setSelectedItemSubCategories([]);
       setSelectedItems([]);
       setSelectedStates([]);
+      setSelectedCities([]);
       setSelectedCompanies([]);
       setFiltersReady(true); // no URL filters
       return;
@@ -218,6 +235,7 @@ const ProductsList = () => {
         );
         setSelectedItems(data.item_id ? [data.item_id] : []);
         setSelectedStates([]);
+        setSelectedCities(parseIdList(queryParams.get("city")).slice(0, 1));
         setSelectedCompanies([]);
       } catch (err) {
         console.error(err);
@@ -225,7 +243,7 @@ const ProductsList = () => {
         setFiltersReady(true); // ✅ important
       }
     })();
-  }, [location.search]);
+  }, [location.search, location.key]);
 
   const filteredCategories = categories.filter((cat) =>
     cat.name.toLowerCase().includes(categorySearchTerm)
@@ -507,11 +525,13 @@ const ProductsList = () => {
 
         setSuggestedItemSubCategories(orderedSuggestions);
         setSuggestedItemCategory(res.data?.matched_item_category || null);
+        setSearchMatchedItemCategoryId(Number(res.data?.matched_item_category_id) > 0 ? Number(res.data.matched_item_category_id) : null);
       } catch (err) {
         if (requestId !== suggestionRequestIdRef.current) return;
         console.error('Error fetching suggested item subcategories:', err);
         setSuggestedItemSubCategories([]);
         setSuggestedItemCategory(null);
+        setSearchMatchedItemCategoryId(null);
       }
     };
 
@@ -537,7 +557,7 @@ const ProductsList = () => {
   }, [suggestedItemSubCategories, searchTerm, selectedItemSubCategories.length]);
 
   const fetchProducts = useCallback(async (pageNumber = 1, append = false) => {
-    if ((append && scrollLoadingRef.current) || (!append && loadingRef.current)) return;
+    if (append && scrollLoadingRef.current) return; // a newer list request replaces an older one (request id below)
     const requestId = ++productsRequestIdRef.current;
 
     if (append) {
@@ -549,7 +569,9 @@ const ProductsList = () => {
     }
     try {
       let url = `${API_BASE_URL}/products?is_delete=0&status=1&is_approve=1&is_front=1&limit=15&page=${pageNumber}`;
-      const hasSuggestedSubcategorySelection = selectedItemSubCategories.length > 0;
+      // A chosen Item Sub Category replaces the header search text (Suggested chips) - unless the visitor
+      // typed a Product Title, which is then applied together with the Item Sub Category and the other filters.
+      const hasSuggestedSubcategorySelection = selectedItemSubCategories.length > 0 && !titleTyped;
       const effectiveSearchTerm = hasSuggestedSubcategorySelection ? '' : searchTerm;
       const shouldApplyKeywordIds = !hasSuggestedSubcategorySelection;
 
@@ -583,12 +605,20 @@ const ProductsList = () => {
       if (selectedStates.length > 0) {
         url += `&user_state=${selectedStates.join(",")}`;
       }
+      if (selectedCities.length > 0) {
+        url += `&user_city=${selectedCities.join(",")}`;
+      }
       if (selectedCompanies.length > 0) {
         url += `&company_id=${selectedCompanies.join(",")}`;
       }
       if (sortBy) {
         url += `&sort_by=${sortBy}`;
       }
+      // No search text and no filter at all: ask for the small default selection, not the whole catalogue.
+      const nothingChosen = !searchTerm.trim() && selectedCategories.length === 0 && selectedSubCategories.length === 0
+        && selectedItemCategories.length === 0 && selectedItemSubCategories.length === 0 && selectedItems.length === 0
+        && selectedStates.length === 0 && selectedCities.length === 0 && selectedCompanies.length === 0;
+      if (nothingChosen && pageNumber === 1) url += `&default_view=1`;
       // Add searchTerm to server-side query
       if (effectiveSearchTerm && effectiveSearchTerm.trim() !== "") {
         url += `&search=${encodeURIComponent(effectiveSearchTerm)}`;
@@ -606,8 +636,16 @@ const ProductsList = () => {
       });
       if (requestId !== productsRequestIdRef.current) return;
       const newProducts = res.data.products || [];
+      // A chosen city/state with nothing for the current filters is never left as an empty page:
+      // the location is dropped and the results are shown for All India (the Location row then re-reads its counts).
+      if (!append && Number(res.data.total) === 0 && (selectedCities.length > 0 || selectedStates.length > 0)) {
+        setSelectedCities([]);
+        setSelectedStates([]);
+        return;
+      }
       setProductsTotal(res.data.total);
       if (!append) setSearchMeta(res.data.search_meta || null);
+      if (!append) setDefaultView(res.data.default_view ? { fullTotal: Number(res.data.full_total) || 0 } : null);
       if (append) {
         setProductsData((prev) => [...prev, ...newProducts]);
       } else {
@@ -635,12 +673,14 @@ const ProductsList = () => {
     }
   }, [
     searchTerm,
+    titleTyped,
     selectedCategories,
     selectedSubCategories,
     selectedItemCategories,
     selectedItemSubCategories,
     selectedItems,
     selectedStates,
+    selectedCities,
     selectedCompanies,
     sortBy,
   ]);
@@ -660,6 +700,7 @@ const ProductsList = () => {
     selectedItemSubCategories,
     selectedItems,
     selectedStates,
+    selectedCities,
     selectedCompanies,
     sortBy,
     searchTerm // <-- add searchTerm here
@@ -679,6 +720,7 @@ const ProductsList = () => {
     setList("icat", selectedItemCategories);
     setList("isub", selectedItemSubCategories);
     setList("state", selectedStates);
+    setList("city", selectedCities);
     setList("company", selectedCompanies);
     if (sortBy) params.set("sort", sortBy);
 
@@ -688,12 +730,13 @@ const ProductsList = () => {
     const picked = pickedKeywordRef.current;
     if (!(picked && picked.search === trimmedSearch)) params.delete("keyword_id");
 
+    window.dispatchEvent(new CustomEvent("si:products-search", { detail: trimmedSearch }));
     const next = `${url.pathname}${params.toString() ? `?${params.toString()}` : ""}`;
     if (next !== `${window.location.pathname}${window.location.search}`) {
       window.history.replaceState(window.history.state, "", next);
     }
   }, [filtersReady, selectedCategories, selectedSubCategories, selectedItemCategories, selectedItemSubCategories,
-    selectedStates, selectedCompanies, sortBy, searchTerm]);
+    selectedStates, selectedCities, selectedCompanies, sortBy, searchTerm]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -721,6 +764,19 @@ const ProductsList = () => {
       clearTimeout(debounceTimeout.current);
     }
     debounceTimeout.current = setTimeout(() => {
+      // A new Product Title search starts fresh: earlier category / location / company filters are dropped
+      // (also when the same text is pasted again or the box is cleared) and the list refreshes by itself.
+      setSelectedCategories([]);
+      setSelectedSubCategories([]);
+      setSelectedItemCategories([]);
+      setSelectedItemSubCategories([]);
+      setSelectedItems([]);
+      setSelectedStates([]);
+      setSelectedCities([]);
+      setSelectedCompanies([]);
+      setItemCategoryChipActive(false);
+      setTitleTyped(false);
+      pickedKeywordRef.current = null;
       setSearchTerm(value);
     }, 700); // 700ms debounce
   };
@@ -757,12 +813,111 @@ const ProductsList = () => {
     );
   };
 
+  // Item Sub Categories of the chosen Item Category with product counts (follows the city).
+  // Feeds "Explore by Products" (first 5) and the sidebar "Related Category" list.
+  const itemCategoryIds = selectedItemCategories.map(Number).filter((n) => Number.isInteger(n) && n > 0);
+  const singleItemCategoryId = itemCategoryIds.length === 1 ? itemCategoryIds[0] : null;
+  const cityKey = selectedCities.join(",");
+  const stateKey = selectedStates.join(",");
+  // No Item Category chosen yet but the search text matches one: its Item Sub Categories still fill the sidebar.
+  const searchRelatedId = (selectedItemCategories.length === 0 && selectedItemSubCategories.length === 0
+    && searchTerm.trim().length >= 2) ? searchMatchedItemCategoryId : null;
+  // One or more Item Categories (comma separated id list) whose Item Sub Categories fill the cards and the sidebar
+  const countsItemCategoryId = itemCategoryIds.length ? itemCategoryIds.join(",") : (searchRelatedId ? String(searchRelatedId) : null);
+  // Plain page (no Item Category / Item Sub Category / search text): list every Item Sub Category that has products.
+  const allRelatedMode = !countsItemCategoryId && selectedItemCategories.length === 0
+    && selectedItemSubCategories.length === 0 && searchTerm.trim().length === 0;
+  const catKey = selectedCategories.join(",");
+  const subKey = selectedSubCategories.join(",");
+  useEffect(() => {
+    if (!countsItemCategoryId && !allRelatedMode) { setSubCategoryCounts([]); return undefined; }
+    let cancelled = false;
+    axios
+      .get(`${API_BASE_URL}/item_sub_category/with-counts`, {
+        params: countsItemCategoryId
+          ? { item_category_id: countsItemCategoryId, ...(cityKey ? { user_city: cityKey } : {}), ...(stateKey ? { user_state: stateKey } : {}) }
+          : {
+            ...(catKey ? { category_ids: catKey } : {}),
+            ...(subKey ? { subcategory_ids: subKey } : {}),
+            ...(cityKey ? { user_city: cityKey } : {}),
+            ...(stateKey ? { user_state: stateKey } : {}),
+          },
+      })
+      .then((res) => { if (!cancelled) setSubCategoryCounts(Array.isArray(res.data) ? res.data : []); })
+      .catch(() => { if (!cancelled) setSubCategoryCounts([]); });
+    return () => { cancelled = true; };
+  }, [countsItemCategoryId, allRelatedMode, catKey, subKey, cityKey, stateKey]);
+
+  // After choosing a city / sub category on a phone (or from far down the page) bring the results back into view.
+  const scrollToResults = () => {
+    setTimeout(() => {
+      const bar = document.getElementById("products-location-bar");
+      if (!bar) return;
+      const top = bar.getBoundingClientRect().top;
+      if (top < 0 || (window.innerWidth < 768 && top > 80)) {
+        bar.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 350);
+  };
+  const handleCitySelect = (loc) => {
+    scrollToResults();
+    // The horizontal Location row holds states and cities; only one of them is active at a time
+    if (loc && loc.type === "state") {
+      setSelectedStates([loc.id]);
+      setSelectedCities([]);
+    } else if (loc) {
+      setCityNames((prev) => ({ ...prev, [loc.id]: loc.name }));
+      setSelectedCities([loc.id]);
+      setSelectedStates([]);
+    } else {
+      setSelectedCities([]);
+      setSelectedStates([]);
+    }
+  };
+  const handleCityLoaded = (city) => {
+    setCityNames((prev) => (prev[city.id] === city.name ? prev : { ...prev, [city.id]: city.name }));
+  };
+
+  // parent search = one Item Category, no Item Sub Category; sub category search = Item Sub Category chosen
+  const isParentSearch = itemCategoryIds.length > 0 && selectedItemSubCategories.length === 0;
+  const isSubCategorySearch = itemCategoryIds.length > 0 && selectedItemSubCategories.length > 0;
+  const subCategoriesWithProducts = subCategoryCounts.filter((sub) => sub.product_count > 0);
+  // "Explore by Products" only shows when the visitor searches for an Item Category (chosen Item Category, or a text search
+  // that matches one) - not on the plain page. Once an Item Sub Category is chosen it is hidden and the sibling sub
+  // categories are listed in the left "Related Category" box instead.
+  const showExplore = selectedItemSubCategories.length === 0 && (isParentSearch || Boolean(searchRelatedId));
+  const exploreCards = showExplore ? subCategoriesWithProducts : [];
+  // The sidebar lists the Item Sub Categories of the Item Category (parent search) or all siblings (sub search) that have
+  // products (most first). Ones with 0 products are never shown; the chosen one stays visible in the Filter chips.
+  const relatedItems = (isParentSearch || isSubCategorySearch || searchRelatedId || allRelatedMode)
+    ? subCategoryCounts.filter((sub) => Number(sub.product_count) > 0)
+    : [];
+  const selectItemSubCategory = (sub) => {
+    scrollToResults();
+    // From a text search: choosing a sub category also pins its Item Category, like the Suggested chips do.
+    if (searchRelatedId) {
+      setSelectedItemCategories([searchRelatedId]);
+      setItemCategoryChipActive(false);
+    } else if (allRelatedMode && Number(sub.item_category_id) > 0) {
+      // Plain page: pin the sub category's own Item Category (and its category / sub category) so the filters stay consistent.
+      if (Number(sub.category_id) > 0) setSelectedCategories([Number(sub.category_id)]);
+      if (Number(sub.subcategory_id) > 0) setSelectedSubCategories([Number(sub.subcategory_id)]);
+      setSelectedItemCategories([Number(sub.item_category_id)]);
+      setItemCategoryChipActive(false);
+    }
+    setSelectedItemSubCategories([sub.id]);
+  };
+  const parentCategoryName = (itemCategoryIds.map((id) => itemCategories.find((el) => Number(el.id) === id)?.name).filter(Boolean).join(" / ") || null)
+    || (countsItemCategoryId && ((String(suggestedItemCategory?.id) === countsItemCategoryId && suggestedItemCategory?.name)
+      || suggestedItemSubCategories.find((el) => String(el.item_category_id) === countsItemCategoryId)?.item_category_name))
+    || "Products";
+
   // Server-side search, so no need to filter client-side
   const filteredProducts = productsData;
 
   const hasActiveFilters = selectedCategories.length > 0 || selectedSubCategories.length > 0
     || selectedItemCategories.length > 0 || selectedItemSubCategories.length > 0 || selectedItems.length > 0
-    || selectedStates.length > 0 || selectedCompanies.length > 0;
+    || selectedStates.length > 0 || selectedCities.length > 0 || selectedCompanies.length > 0;
 
   const clearAllFilters = () => {
     setSelectedCategories([]);
@@ -771,8 +926,18 @@ const ProductsList = () => {
     setSelectedItemSubCategories([]);
     setSelectedItems([]);
     setSelectedStates([]);
+    setSelectedCities([]);
     setSelectedCompanies([]);
     setItemCategoryChipActive(false);
+    // Clear All also empties the search text (page shows the default selection again).
+    if (debounceTimeout.current) clearTimeout(debounceTimeout.current);
+    pickedKeywordRef.current = null;
+    setSearchInput("");
+    setSearchTerm("");
+    setTitleTyped(false);
+    setResolvedKeywordIds([]);
+    setSuggestedItemSubCategories([]);
+    setSuggestedItemCategory(null);
   };
 
   const getNameById = (array, id) => {
@@ -788,7 +953,11 @@ const ProductsList = () => {
       (item) => Number(item.id) === Number(id)
     );
 
-    return fromSuggested?.name || '';
+    if (fromSuggested?.name) return fromSuggested.name;
+
+    // Sub categories loaded for the Related Category list (works on direct/reloaded URLs)
+    const fromCounts = (subCategoryCounts || []).find((item) => Number(item.id) === Number(id));
+    return fromCounts?.name || fetchedNames.isub[id] || '';
   };
 
   const getItemCategoryName = (id) => {
@@ -799,15 +968,40 @@ const ProductsList = () => {
       (item) => Number(item.item_category_id) === Number(id)
     );
 
-    return fromSuggested?.item_category_name || '';
+    if (fromSuggested?.item_category_name) return fromSuggested.item_category_name;
+
+    // Parent name resolved for the "Showing results for" heading
+    return fetchedNames.icat[id] || '';
   };
+  // Chips need names even on direct/reloaded URLs (?icat=..&isub=..) where the filter lists are empty
+  useEffect(() => {
+    const missingIsub = selectedItemSubCategories.filter((id) => !getItemSubCategoryName(id) && fetchedNames.isub[id] === undefined);
+    const missingIcat = selectedItemCategories.filter((id) => !getItemCategoryName(id) && fetchedNames.icat[id] === undefined);
+    if (!missingIsub.length && !missingIcat.length) return;
+    let cancelled = false;
+    (async () => {
+      const next = { icat: {}, isub: {} };
+      await Promise.all([
+        ...missingIsub.map(async (id) => {
+          try { next.isub[id] = (await axios.get(`${API_BASE_URL}/item_sub_category/${id}`)).data?.name || ''; } catch { next.isub[id] = ''; }
+        }),
+        ...missingIcat.map(async (id) => {
+          try { next.icat[id] = (await axios.get(`${API_BASE_URL}/item_category/${id}`)).data?.name || ''; } catch { next.icat[id] = ''; }
+        }),
+      ]);
+      if (!cancelled) setFetchedNames((prev) => ({ icat: { ...prev.icat, ...next.icat }, isub: { ...prev.isub, ...next.isub } }));
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedItemSubCategories, selectedItemCategories, subCategoryCounts, itemCategories, itemSubCategories, suggestedItemSubCategories]);
+
   const ProductSkeletonLoader = ({ count = 15, isListView = false }) => {
     const items = Array.from({ length: count });
 
     return (
       <>
         {items.map((_, i) => (
-          <div key={i} className={isListView ? "col-md-6 mb-4" : "col-sm-4 mb-4"}>
+          <div key={i} className={isListView ? "col-12 mb-3" : "col-sm-4 mb-4"}>
             <div
               className={`card products-list-cards border overflow-hidden ${isListView ? "flex-row" : "h-100"
                 }`}
@@ -884,9 +1078,10 @@ const ProductsList = () => {
                   &times;
                 </button>
               </div>
-              <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
-                <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
-                  Product Title
+              <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside search-highlight-box">
+                <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2 d-flex align-items-center justify-content-between gap-2">
+                  <span>Search Products</span>
+                  <span className="search-here-badge">Search here</span>
                 </h3>
                 <div className="input-group flex-nowrap ps-2 pe-4">
                   <i className="bx bx-search input-group-text" />
@@ -895,11 +1090,20 @@ const ProductsList = () => {
                     className="form-control"
                     value={searchInput}
                     onInput={handleSearch}
-                    placeholder="Search products..."
+                    placeholder="Product, item or category..."
                   />
                 </div>
               </div>
-              <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
+              <RelatedCategoryList
+                parentName={parentCategoryName}
+                parentTotal={isParentSearch || allRelatedMode ? (defaultView ? defaultView.fullTotal : productsTotal) : null}
+                items={relatedItems}
+                selectedIds={selectedItemSubCategories}
+                parentActive={isParentSearch || allRelatedMode}
+                onSelectAll={() => { setSelectedItemSubCategories([]); setShowFilter(false); }}
+                onSelect={(sub) => { selectItemSubCategory(sub); setShowFilter(false); }}
+              />
+              <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside d-none">
                 <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
                   Category
                 </h3>
@@ -948,7 +1152,7 @@ const ProductsList = () => {
               </div>
               {filteredSubCategories.length > 0 && (
                 <>
-                  <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
+                  <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside d-none">
                     <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
                       Sub Category
                     </h3>
@@ -1004,7 +1208,7 @@ const ProductsList = () => {
               )}
               {/* Item Category Filter */}
               {itemCategories.length > 0 && (
-                <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
+                <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside d-none">
                   <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
                     Item Category
                   </h3>
@@ -1063,7 +1267,7 @@ const ProductsList = () => {
 
               {/* Item Sub Category Filter */}
               {itemSubCategories.length > 0 && (
-                <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
+                <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside d-none">
                   <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
                     Item Sub Category
                   </h3>
@@ -1177,7 +1381,7 @@ const ProductsList = () => {
                   </div>
                 </div>
               )}
-              <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
+              <div className="d-none mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
                 <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
                   State
                 </h3>
@@ -1223,7 +1427,7 @@ const ProductsList = () => {
                   </div>
                 </div>
               </div>
-              <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside">
+              <div className="mb-4 border pb-2 rounded-2 bg-white borderbox-aside d-none">
                 <h3 className="fs-6 mb-2 primary-color-bg text-white p-2 rounded-top-2">
                   Companies
                 </h3>
@@ -1292,6 +1496,154 @@ const ProductsList = () => {
                 <i className="bx bx-filter-alt pe-2"></i> Filters
               </button>
             </div>
+            {itemCategoryIds.length > 0 && (
+              <div className="results-head">
+                <h1>
+                  Showing results for{" "}
+                  <em>{isSubCategorySearch
+                    ? (subCategoryCounts.find((sub) => Number(sub.id) === Number(selectedItemSubCategories[0]))?.name || parentCategoryName)
+                    : parentCategoryName}</em>
+                </h1>
+                <span className="count">({productsTotal} Products Available)</span>
+              </div>
+            )}
+            <ProductsCityBar
+              selectedCityId={selectedCities[0] || null}
+              selectedStateId={selectedStates[0] || null}
+              filters={{
+                category: selectedCategories,
+                subCategory: selectedSubCategories,
+                itemCategory: selectedItemCategories,
+                itemSubCategory: selectedItemSubCategories,
+                search: (selectedItemSubCategories.length > 0 && !titleTyped) ? "" : searchTerm.trim(),
+                keywordIds: (selectedItemSubCategories.length > 0 && !titleTyped) ? [] : resolvedKeywordIds,
+              }}
+              onSelect={handleCitySelect}
+              onCityLoaded={handleCityLoaded}
+            />
+            {exploreCards.length > 0 && (
+              <ExploreByProducts
+                items={exploreCards}
+                total={exploreCards.length}
+                onSelect={selectItemSubCategory}
+              />
+            )}
+            {(selectedCategories.length > 0 ||
+              selectedSubCategories.length > 0 ||
+              selectedItemCategories.length > 0 ||
+              selectedItemSubCategories.length > 0 ||
+              selectedItems.length > 0 ||
+              selectedStates.length > 0 ||
+              selectedCities.length > 0 ||
+              selectedCompanies.length > 0) && (
+                <div className="mb-3 border px-3 py-2 bg-white rounded-2">
+                  <strong className="pb-2">Filter:</strong>
+                  <div className="d-flex align-items-baseline justify-content-between gap-2 mb-2">
+                    <div className="d-flex align-items-center gap-2 flex-wrap">
+                      {selectedCategories.map(id => (
+                        <span key={`cat-${id}`} className="badge bg-primary text-white d-flex align-items-center">
+                          {getNameById(categories, id)}
+                          <button
+                            onClick={() => handleCategoryCheckboxChange(id)}
+                            className="btn-close btn-close-white ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+                      {selectedSubCategories.map(id => (
+                        <span key={`sub-${id}`} className="badge bg-secondary text-white d-flex align-items-center">
+                          {getNameById(subCategories, id)}
+                          <button
+                            onClick={() => handleSubCategoryCheckboxChange(id)}
+                            className="btn-close btn-close-white ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+                      {selectedItemCategories.map(id => (
+                        <span key={`itemcat-${id}`} className="badge bg-warning text-dark d-flex align-items-center">
+                          {getItemCategoryName(id)}
+                          <button
+                            onClick={() => setSelectedItemCategories(prev => prev.filter(cid => cid !== id))}
+                            className="btn-close btn-close-white ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+                      {selectedItemSubCategories.map(id => (
+                        <span key={`itemsub-${id}`} className="badge bg-info text-white d-flex align-items-center">
+                          {getItemSubCategoryName(id)}
+                          <button
+                            onClick={() => setSelectedItemSubCategories(prev => prev.filter(cid => cid !== id))}
+                            className="btn-close btn-close-white ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+                      {selectedItems.map(id => (
+                        <span key={`itm-${id}`} className="badge bg-dark text-white d-flex align-items-center">
+                          {getNameById(items, id)}
+                          <button
+                            onClick={() => setSelectedItems(prev => prev.filter(cid => cid !== id))}
+                            className="btn-close btn-close-white ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+                      {selectedStates.map(id => (
+                        <span key={`state-${id}`} className="badge bg-success text-white d-flex align-items-center">
+                          {getNameById(states, id)}
+                          <button
+                            onClick={() => handleStatesCheckboxChange(id)}
+                            className="btn-close btn-close-white ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+                      {selectedCities.map(id => (
+                        <span key={`city-${id}`} className="badge bg-warning text-dark d-flex align-items-center">
+                          <i className="bx bx-map me-1" />{cityNames[id] || "City"}
+                          <button
+                            onClick={() => setSelectedCities([])}
+                            className="btn-close ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+                      {selectedCompanies.map(id => (
+                        <span key={`comp-${id}`} className="badge bg-info text-white d-flex align-items-center">
+                          {getNameById(companies, id)}
+                          <button
+                            onClick={() => handleCompaniesCheckboxChange(id)}
+                            className="btn-close btn-close-white ms-2"
+                            style={{ fontSize: '0.6em' }}
+                            aria-label="Remove"
+                          />
+                        </span>
+                      ))}
+
+                    </div>
+                    <button
+                      onClick={clearAllFilters}
+                      className="btn btn-sm btn-outline-danger text-nowrap"
+                      style={{
+                        padding: '0.188rem 0.625rem',
+                      }}
+                    >
+                      Clear All
+                    </button>
+                  </div>
+
+                </div>
+
+              )}
             <div className="d-sm-flex align-items-center justify-content-between mb-2 primary-color-bg px-3 py-2 rounded-2 text-white">
               <div className="d-flex mobileblock mb-0">
                 <strong className="text-nowrap me-1">Sort By :</strong>
@@ -1371,7 +1723,9 @@ const ProductsList = () => {
                 </ul>
               </div>
               <div className="ms-auto d-flex gap-2 align-items-center justify-content-between mobileblock">
-                <p className="mb-0 text-nowrap">{productsTotal} Products</p>
+                <p className="mb-0 text-nowrap">
+                  {defaultView ? `Showing ${productsTotal} of ${defaultView.fullTotal} Products` : `${productsTotal} Products`}
+                </p>
                 <div className="text-end d-lg-none d-sm-block d-none">
                   <button
                     className="filterbutton btn btn-primary"
@@ -1381,23 +1735,25 @@ const ProductsList = () => {
                     <i className="bx bx-filter-alt pe-2"></i> Filters
                   </button>
                 </div>
-                <div className="d-lg-flex d-none gap-2 align-items-center">
-                  <button
-                    className={`btn btn-sm text-nowrap ${!isListView ? "btn-orange" : "btn-outline-white text-white"
-                      }`}
-                    style={{ padding: "0.188rem 0.625rem" }}
-                    onClick={() => setIsListView(false)}
-                  >
-                    <i className="bx bx-grid-alt me-2"></i> Grid View
-                  </button>
-
+                <div className="d-flex gap-2 align-items-center view-toggle">
                   <button
                     className={`btn btn-sm text-nowrap ${isListView ? "btn-orange" : "btn-outline-white text-white"
                       }`}
                     style={{ padding: "0.188rem 0.625rem" }}
                     onClick={() => setIsListView(true)}
+                    aria-label="List View" title="List View"
                   >
-                    <i className="bx bx-list-ul me-2"></i> List View
+                    <i className="bx bx-list-ul me-md-2"></i><span className="d-none d-md-inline">List View</span>
+                  </button>
+
+                  <button
+                    className={`btn btn-sm text-nowrap ${!isListView ? "btn-orange" : "btn-outline-white text-white"
+                      }`}
+                    style={{ padding: "0.188rem 0.625rem" }}
+                    onClick={() => setIsListView(false)}
+                    aria-label="Grid View" title="Grid View"
+                  >
+                    <i className="bx bx-grid-alt me-md-2"></i><span className="d-none d-md-inline">Grid View</span>
                   </button>
                 </div>
               </div>
@@ -1410,7 +1766,7 @@ const ProductsList = () => {
               </div>
             )}
 
-            {searchTerm.trim().length >= 2 && (suggestedItemSubCategories.length > 0 || selectedItemSubCategories.length > 0 || suggestedItemCategory) && (
+            {false && searchTerm.trim().length >= 2 && (suggestedItemSubCategories.length > 0 || selectedItemSubCategories.length > 0 || suggestedItemCategory) && (
               <div className="mb-3 border px-3 py-2 bg-white rounded-2">
                 <div className="d-flex align-items-center gap-2 flex-wrap">
                   <strong>Suggested</strong>
@@ -1500,110 +1856,6 @@ const ProductsList = () => {
               </div>
             )}
 
-            {(selectedCategories.length > 0 ||
-              selectedSubCategories.length > 0 ||
-              selectedItemCategories.length > 0 ||
-              selectedItemSubCategories.length > 0 ||
-              selectedItems.length > 0 ||
-              selectedStates.length > 0 ||
-              selectedCompanies.length > 0) && (
-                <div className="mb-3 border px-3 py-2 bg-white rounded-2">
-                  <strong className="pb-2">Filter:</strong>
-                  <div className="d-flex align-items-baseline justify-content-between gap-2 mb-2">
-                    <div className="d-flex align-items-center gap-2 flex-wrap">
-                      {selectedCategories.map(id => (
-                        <span key={`cat-${id}`} className="badge bg-primary text-white d-flex align-items-center">
-                          {getNameById(categories, id)}
-                          <button
-                            onClick={() => handleCategoryCheckboxChange(id)}
-                            className="btn-close btn-close-white ms-2"
-                            style={{ fontSize: '0.6em' }}
-                            aria-label="Remove"
-                          />
-                        </span>
-                      ))}
-                      {selectedSubCategories.map(id => (
-                        <span key={`sub-${id}`} className="badge bg-secondary text-white d-flex align-items-center">
-                          {getNameById(subCategories, id)}
-                          <button
-                            onClick={() => handleSubCategoryCheckboxChange(id)}
-                            className="btn-close btn-close-white ms-2"
-                            style={{ fontSize: '0.6em' }}
-                            aria-label="Remove"
-                          />
-                        </span>
-                      ))}
-                      {selectedItemCategories.map(id => (
-                        <span key={`itemcat-${id}`} className="badge bg-warning text-dark d-flex align-items-center">
-                          {getItemCategoryName(id)}
-                          <button
-                            onClick={() => setSelectedItemCategories(prev => prev.filter(cid => cid !== id))}
-                            className="btn-close btn-close-white ms-2"
-                            style={{ fontSize: '0.6em' }}
-                            aria-label="Remove"
-                          />
-                        </span>
-                      ))}
-                      {selectedItemSubCategories.map(id => (
-                        <span key={`itemsub-${id}`} className="badge bg-info text-white d-flex align-items-center">
-                          {getItemSubCategoryName(id)}
-                          <button
-                            onClick={() => setSelectedItemSubCategories(prev => prev.filter(cid => cid !== id))}
-                            className="btn-close btn-close-white ms-2"
-                            style={{ fontSize: '0.6em' }}
-                            aria-label="Remove"
-                          />
-                        </span>
-                      ))}
-                      {selectedItems.map(id => (
-                        <span key={`itm-${id}`} className="badge bg-dark text-white d-flex align-items-center">
-                          {getNameById(items, id)}
-                          <button
-                            onClick={() => setSelectedItems(prev => prev.filter(cid => cid !== id))}
-                            className="btn-close btn-close-white ms-2"
-                            style={{ fontSize: '0.6em' }}
-                            aria-label="Remove"
-                          />
-                        </span>
-                      ))}
-                      {selectedStates.map(id => (
-                        <span key={`state-${id}`} className="badge bg-success text-white d-flex align-items-center">
-                          {getNameById(states, id)}
-                          <button
-                            onClick={() => handleStatesCheckboxChange(id)}
-                            className="btn-close btn-close-white ms-2"
-                            style={{ fontSize: '0.6em' }}
-                            aria-label="Remove"
-                          />
-                        </span>
-                      ))}
-                      {selectedCompanies.map(id => (
-                        <span key={`comp-${id}`} className="badge bg-info text-white d-flex align-items-center">
-                          {getNameById(companies, id)}
-                          <button
-                            onClick={() => handleCompaniesCheckboxChange(id)}
-                            className="btn-close btn-close-white ms-2"
-                            style={{ fontSize: '0.6em' }}
-                            aria-label="Remove"
-                          />
-                        </span>
-                      ))}
-
-                    </div>
-                    <button
-                      onClick={clearAllFilters}
-                      className="btn btn-sm btn-outline-danger text-nowrap"
-                      style={{
-                        padding: '0.188rem 0.625rem',
-                      }}
-                    >
-                      Clear All
-                    </button>
-                  </div>
-
-                </div>
-
-              )}
             <div className="py-3 rounded-2 pb-0 mt-2">
               <div className="row">
                 {loading ? (
@@ -1611,7 +1863,66 @@ const ProductsList = () => {
                 ) : filteredProducts.length > 0 ? (
                   filteredProducts.map(product => (
 
-                    <div key={product.id} className={isListView ? "col-md-6 mb-4" : "col-lg-4 col-sm-6 mb-4"}>
+                    isListView ? (
+                    <div key={product.id} className="col-12 mb-3">
+                      <div className="card border overflow-hidden product-row-card">
+                        <div className="product-row">
+                          <Link to={`/products/${product.slug}`} className="product-row-img">
+                            <img
+                              src={product.file_name ? `${ROOT_URL}/${product.file_name}` : '/default.png'}
+                              alt={product.title || 'Product Image'}
+                              onError={e => { if (e.currentTarget.dataset.fallback) return; e.currentTarget.dataset.fallback = '1'; e.currentTarget.src = '/default.png'; }}
+                            />
+                          </Link>
+                          <div className="product-row-info">
+                            <Link to={`/products/${product.slug}`} className="product-row-title">{product.title}</Link>
+                            <table className="product-row-specs">
+                              <tbody>
+                                {String(product.article_number || "").trim() && (<tr><th>Part No</th><td>: {product.article_number}</td></tr>)}
+                                {product.item_subcategory_name && (<tr><th>Item</th><td>: {product.item_subcategory_name}</td></tr>)}
+                                {product.item_category_name && (<tr><th>Category</th><td>: {product.item_category_name}</td></tr>)}
+                                {product.sub_category_name && (<tr><th>Type</th><td>: {product.sub_category_name}</td></tr>)}
+                              </tbody>
+                            </table>
+                            {String(product.short_description || "").trim() && (
+                              <p className="product-row-desc" title={product.short_description}>{product.short_description}</p>
+                            )}
+                            <Link to={`/products/${product.slug}`} className="product-row-more">More details...</Link>
+                          </div>
+                          <div className="product-row-company">
+                            <div className="product-row-company-head">
+                              {product.company_logo_file ? (
+                                <img className="product-row-logo" src={`${ROOT_URL}/${product.company_logo_file}`} alt={product.company_name || 'Company'}
+                                  onError={e => { const t = e.currentTarget; const sp = document.createElement('span'); sp.className = 'product-row-logo product-row-initial'; sp.textContent = (product.company_name || '?').trim().charAt(0).toUpperCase(); t.replaceWith(sp); }} />
+                              ) : (
+                                <span className="product-row-logo product-row-initial">{(product.company_name || '?').trim().charAt(0).toUpperCase()}</span>
+                              )}
+                              {product.company_slug ? (
+                                <Link to={`/companies/${product.company_slug}`} className="product-row-cname">{product.company_name}</Link>
+                              ) : (
+                                <span className="product-row-cname">{product.company_name}</span>
+                              )}
+                            </div>
+                            {(product.city_name || product.state_name) && (
+                              <div className="product-row-loc"><i className="bx bx-map" />{" "}
+                                {[product.city_name, product.state_name].filter((v, i, a) => v && a.indexOf(v) === i).join(", ")}
+                              </div>
+                            )}
+                            <div className="product-row-badges">
+                              {product.company_verified && <span className="badge-verified"><i className="bx bxs-badge-check" /> Verified</span>}
+                              {product.company_star_seller && <span className="badge-star"><i className="bx bxs-star" /> Star Seller</span>}
+                              {product.company_member_years >= 1 && <span className="badge-years">{product.company_member_years} {product.company_member_years === 1 ? 'Year' : 'Years'} on SourceIndia</span>}
+                            </div>
+                            <div className="product-row-actions">
+                              <Link to={`/products/${product.slug}`} className="btn btn-sm btn-outline-primary">View Details</Link>
+                              <button type="button" className="btn btn-sm btn-success" onClick={() => setEnquiryProduct(product)}>Send Enquiry</button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    ) : (
+                    <div key={product.id} className="col-lg-4 col-sm-6 mb-4">
                       <div
                         className={`card text-dark border overflow-hidden products-list-cards ${isListView ? "flex-row" : "h-100"
                           }`}
@@ -1661,7 +1972,10 @@ const ProductsList = () => {
                             {product.company_name}
                           </p>
                           <p className="card-text">
-                            <i className="bx bx-map" /> {product.state_name}
+                            <i className="bx bx-map" />{" "}
+                            <span className="city-pill">
+                              {[product.city_name, product.state_name].filter((v, i, a) => v && a.indexOf(v) === i).join(", ")}
+                            </span>
                           </p>
 
                           {isListView ? (
@@ -1702,12 +2016,24 @@ const ProductsList = () => {
                         )}
                       </div>
                     </div>
+                    )
                   ))
                 ) : (
                   <div className="col-12">
                     <p className="text-center">
-                      {hasActiveFilters ? "No products match the selected filters." : "No products found."}
+                      {selectedStates.length > 0 && selectedCities.length === 0
+                        ? `No products found in ${getNameById(states, selectedStates[0]) || "this state"} for the selected filters.`
+                        : selectedCities.length > 0
+                        ? `No products found${cityNames[selectedCities[0]] ? ` in ${cityNames[selectedCities[0]]}` : " in this city"} for the selected category.`
+                        : hasActiveFilters ? "No products match the selected filters." : "No products found."}
                     </p>
+                    {(selectedCities.length > 0 || selectedStates.length > 0) && (
+                      <p className="text-center">
+                        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => { setSelectedCities([]); setSelectedStates([]); }}>
+                          Show all India
+                        </button>
+                      </p>
+                    )}
                     {hasActiveFilters && (
                       <p className="text-center">
                         <button type="button" className="btn btn-sm btn-outline-danger" onClick={clearAllFilters}>

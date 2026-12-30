@@ -1243,13 +1243,50 @@ const buildFrontProductSearch = ({ search, prepared, keywordMatchConditions, wit
   return { whereOr, order: literal(`CASE ${caseSql} ELSE 4 END`) };
 };
 
+// Same Product Title / keyword matching as the website products list, as a Sequelize condition on Products.
+// Used by the city list so its counts follow what is typed in Product Title. Returns null for no search.
+exports.buildFrontSearchCondition = async (search, keywordIds) => {
+  const text = String(search || '').trim();
+  if (!text) return null;
+  const keywordIdsArray = (keywordIds ? parseCsv(keywordIds) : []).map(Number).filter((id) => Number.isInteger(id) && id > 0);
+  let keywordItemCategoryIds = [];
+  let keywordItemSubCategoryIds = [];
+  if (keywordIdsArray.length > 0) {
+    try {
+      await ensureKeywordItemCategoryColumn();
+      const rows = await ProductKeywordCategory.findAll({
+        where: { id: { [Op.in]: keywordIdsArray }, item_subcategory_id: 0, item_category_id: { [Op.gt]: 0 } },
+        attributes: ['item_category_id'],
+        raw: true,
+      });
+      keywordItemCategoryIds = [...new Set(rows.map((row) => Number(row.item_category_id)))];
+    } catch (err) {
+      console.error('Item Category keywords skipped in buildFrontSearchCondition:', err.message);
+    }
+    const mainRows = await ProductKeyword.findAll({
+      where: { id: { [Op.in]: keywordIdsArray }, is_main: 1, item_subcategory_id: { [Op.gt]: 0 } },
+      attributes: ['item_subcategory_id'],
+      raw: true,
+    });
+    keywordItemSubCategoryIds = [...new Set(mainRows.map((row) => Number(row.item_subcategory_id)))];
+  }
+  const keywordMatchConditions = keywordIdsArray.length > 0 ? [
+    { keyword_id: { [Op.in]: keywordIdsArray } },
+    ...(keywordItemCategoryIds.length ? [{ item_category_id: { [Op.in]: keywordItemCategoryIds } }] : []),
+    ...(keywordItemSubCategoryIds.length ? [{ item_subcategory_id: { [Op.in]: keywordItemSubCategoryIds } }] : []),
+  ] : [];
+  const prepared = await prepareSearchQuery(text);
+  const built = buildFrontProductSearch({ search: text, prepared, keywordMatchConditions, withDescription: false });
+  return { [Op.or]: built.whereOr };
+};
+
 exports.getAllProducts = async (req, res) => {
   try {
     const isDebug = String(req.query.debug ?? '') === '1' || String(req.query.debug ?? '').toLowerCase() === 'true';
     const limit = req.query.limit ? parseInt(req.query.limit) : null;
     const page = req.query.page ? parseInt(req.query.page) : null;
     const offset = limit && page ? (page - 1) * limit : null;
-    const { user_state, sort_by, title, category, sub_category, company_id, is_delete, status, is_approve,
+    const { user_state, user_city, sort_by, title, category, sub_category, company_id, is_delete, status, is_approve,
       item_category_id, item_subcategory_id, item_id, search, keyword_ids, is_front } = req.query;
     let order = [['id', 'ASC']];
     if (sort_by === 'newest') order = [['created_at', 'DESC']];
@@ -1395,10 +1432,51 @@ exports.getAllProducts = async (req, res) => {
       const stateIds = parseCsv(user_state);
       userWhereClause.state = { [Op.in]: stateIds };
     }
+    // Location tabs on the website: only sellers registered in the chosen city (users.city holds the city id).
+    if (user_city) {
+      const cityIds = parseCsv(user_city);
+      if (cityIds.length) userWhereClause.city = { [Op.in]: cityIds };
+    }
     if (is_front) {
       userWhereClause.is_approve = 1;
       userWhereClause.is_delete = 0;
       userWhereClause.status = 1;
+      // Website list: only Active + Approved products, even if the caller leaves these query params out.
+      Object.assign(productWhereClause, LIVE_PRODUCT_WHERE);
+    }
+    // Website product page with no search and no filter: a small selection instead of the whole catalogue.
+    // Featured / gold products first, then the newest, at most one product per company so it is varied.
+    const DEFAULT_VIEW_LIMIT = 15;
+    const hasAnyFilter = ['search', 'title', 'keyword_ids', 'category', 'sub_category', 'company_id', 'item_category_id',
+      'item_subcategory_id', 'item_id', 'user_state', 'user_city'].some((key) => String(req.query[key] ?? '').trim() !== '');
+    let defaultView = null;
+    if (isTruthyQueryFlag(is_front) && String(req.query.default_view || '') === '1' && !hasAnyFilter) {
+      const visibleSeller = { model: Users, as: 'Users', attributes: [], required: true, where: userWhereClause };
+      const fullTotal = await Products.count({ where: productWhereClause, include: [visibleSeller] });
+      const candidates = await Products.findAll({
+        attributes: ['id', 'company_id'],
+        where: productWhereClause,
+        include: [visibleSeller],
+        order: [['is_featured', 'DESC'], ['is_gold', 'DESC'], ['created_at', 'DESC'], ['id', 'DESC']],
+        limit: 400,
+        raw: true,
+      });
+      const picked = [];
+      const seenCompanies = new Set();
+      candidates.forEach((row) => {
+        if (picked.length < DEFAULT_VIEW_LIMIT && !seenCompanies.has(row.company_id)) {
+          seenCompanies.add(row.company_id);
+          picked.push(row.id);
+        }
+      });
+      candidates.forEach((row) => {
+        if (picked.length < DEFAULT_VIEW_LIMIT && !picked.includes(row.id)) picked.push(row.id);
+      });
+      if (picked.length) {
+        productWhereClause.id = { [Op.in]: picked };
+        if (!sort_by) order = [[sequelize.literal(`FIELD(\`Products\`.\`product_id\`, ${picked.map(Number).join(',')})`), 'ASC']];
+        defaultView = { full_total: fullTotal, shown: picked.length };
+      }
     }
     const productQuery = {
       where: productWhereClause,
@@ -1416,9 +1494,12 @@ exports.getAllProducts = async (req, res) => {
         {
           model: Users,
           as: 'Users',
-          attributes: ['id', 'fname', 'lname', 'state'],
+          attributes: ['id', 'fname', 'lname', 'state', 'city'],
           where: Object.keys(userWhereClause).length ? userWhereClause : undefined,
-          include: [{ model: States, as: 'state_data', attributes: ['id', 'name'] }]
+          include: [
+            { model: States, as: 'state_data', attributes: ['id', 'name'] },
+            { model: Cities, as: 'city_data', attributes: ['id', 'name'], required: false },
+          ]
         }
       ]
     };
@@ -1458,8 +1539,31 @@ exports.getAllProducts = async (req, res) => {
       });
     }
 
+    // Company extras for the list-view card (logo, slug, verified flag)
+    const companyIds = [...new Set(rows.map(r => r.company_info?.id).filter(Boolean))];
+    const companyExtra = {};
+    if (companyIds.length) {
+      const extras = await CompanyInfo.findAll({
+        where: { id: companyIds },
+        attributes: ['id', 'organization_slug', 'company_logo', 'is_verified', 'is_star_seller', 'created_at'],
+        raw: true,
+      });
+      const logoIds = extras.map(e => e.company_logo).filter(Boolean);
+      const logos = logoIds.length ? await UploadImage.findAll({ where: { id: logoIds }, attributes: ['id', 'file'], raw: true }) : [];
+      const logoMap = Object.fromEntries(logos.map(l => [l.id, l.file]));
+      extras.forEach(e => {
+        companyExtra[e.id] = {
+          company_slug: e.organization_slug || null,
+          company_logo_file: logoMap[e.company_logo] || null,
+          company_verified: Number(e.is_verified) === 1,
+          company_star_seller: Number(e.is_star_seller) === 1,
+          company_member_years: e.created_at ? Math.max(0, new Date().getFullYear() - new Date(e.created_at).getFullYear()) : null,
+        };
+      });
+    }
     const modifiedProducts = rows.map(product => {
       const productsData = product.toJSON();
+      Object.assign(productsData, companyExtra[productsData.company_info?.id] || {});
       productsData.getStatus = productsData.status === 1 ? 'Public' : 'Draft';
       productsData.category_name = productsData.Categories?.name || null;
       productsData.sub_category_name = productsData.SubCategories?.name || null;
@@ -1470,6 +1574,7 @@ exports.getAllProducts = async (req, res) => {
       productsData.company_name = productsData.company_info?.organization_name || null;
       productsData.file_name = productsData.file?.file || null;
       productsData.state_name = productsData.Users?.state_data?.name || null;
+      productsData.city_name = productsData.Users?.city_data?.name || null;
       productsData.user_full_name = productsData.Users ? `${productsData.Users.fname} ${productsData.Users.lname}` : null;
       delete productsData.Categories;
       delete productsData.SubCategories;
@@ -1485,6 +1590,7 @@ exports.getAllProducts = async (req, res) => {
     res.json({
       total: count,
       products: modifiedProducts,
+      ...(defaultView ? { default_view: true, full_total: defaultView.full_total } : {}),
       ...(frontSearch ? {
         search_meta: {
           corrected_query: frontSearch.prepared.corrected,
