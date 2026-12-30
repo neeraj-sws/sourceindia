@@ -1,6 +1,6 @@
 import { useLocation } from "react-router-dom";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
@@ -34,6 +34,14 @@ const FrontHeader = () => {
   const [mobile, setMobile] = useState("+91-11-41615985");
   const [menuItems, setMenuItems] = useState([]);
   const [searchFocused, setSearchFocused] = useState(false);
+  const searchInputRef = useRef(null);
+  // Close the suggestion list for good once a search is made (Enter, Search button or a picked suggestion).
+  const closeSuggestions = () => {
+    setShowDropdown(false);
+    setSuggestions([]);
+    setSearchFocused(false);
+    searchInputRef.current?.blur();
+  };
   const location = useLocation();
   const isHomePage = location.pathname === "/";
   const normalizeSearchValue = (value = "") =>
@@ -131,7 +139,7 @@ const FrontHeader = () => {
     if (!keywordName || !searchValue) return false;
 
     setSearchQuery(displayValue);
-    setShowDropdown(false);
+    closeSuggestions();
 
     const keywordParam = item.type !== "product" && Number(item.keyword_id) > 0
       ? `&keyword_id=${Number(item.keyword_id)}`
@@ -176,6 +184,7 @@ const FrontHeader = () => {
       }
     }
 
+    closeSuggestions();
     navigate(`${path}?search=${encodeURIComponent(normalizedSearch)}`, {
       state: { headerDisplaySearch: normalizedSearch }
     });
@@ -223,6 +232,7 @@ const FrontHeader = () => {
                     </select>
 
                     <input
+                      ref={searchInputRef}
                       type="text"
                       className="form-control"
                       placeholder="Enter product / service to search"
