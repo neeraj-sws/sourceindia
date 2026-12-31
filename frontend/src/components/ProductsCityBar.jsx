@@ -33,6 +33,7 @@ const ProductsCityBar = ({ selectedCityId, selectedStateId, filters, onSelect, o
     if (filters?.itemSubCategory?.length) params.item_subcategory_ids = filters.itemSubCategory.join(",");
     if (filters?.search) params.search = filters.search;
     if (filters?.keywordIds?.length) params.keyword_ids = filters.keywordIds.join(",");
+    if (filters?.defaultView) params.default_view = 1;
     return params;
   };
   const filterKey = JSON.stringify(filterParams());

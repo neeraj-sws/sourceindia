@@ -361,3 +361,14 @@ a.product-row-cname:hover{color:#ff6600;text-decoration:none}
   100%{box-shadow:0 0 0 0 rgba(255,106,19,0)}
 }
 @media (prefers-reduced-motion:reduce){.search-highlight-box{animation:none}}
+
+/* Default view: page numbers; search results: "View More Results"; popular searches */
+.default-pagination .pager-btn{border:1px solid #dfe3ec;background:#fff;border-radius:22px;padding:8px 22px;font-weight:600;color:#0a3f94}
+.default-pagination .pager-btn:hover:not(:disabled){background:#0a3f94;color:#fff;border-color:#0a3f94}
+.default-pagination .pager-btn:disabled{opacity:.45;cursor:not-allowed}
+.default-pagination .pager-info{font-weight:600;color:#333}
+.view-more-results-btn{border:1px solid #6aa0d8;background:#fff;color:#0a3f94;border-radius:24px;padding:9px 34px;font-weight:600}
+.view-more-results-btn:hover{background:#0a3f94;color:#fff;border-color:#0a3f94}
+.popular-search-row strong{font-size:14px;color:#333}
+.popular-search-chip{border:1px solid #dfe3ec;background:#fff;border-radius:20px;padding:5px 16px;font-size:13px;color:#222}
+.popular-search-chip:hover{border-color:#0a3f94;color:#0a3f94;background:#eef4ff}

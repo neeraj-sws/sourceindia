@@ -26,6 +26,8 @@ const keywordWords = (value = "") => String(value).toLowerCase().split(/[^a-z0-9
 // unchanged, use that keyword plus the keywords naming all words of it or of one of its synonyms
 // ("Transistors" keeps "Power Transistor", "PCBA" keeps "PCB Assembly", "Rain Sensor" keeps only
 // rain sensors). Typed searches use every matching keyword, as before.
+const PAGE_SIZE = 20; // products per page / per "View More Results" step
+
 const resolveProductKeywordIds = async ({
   searchTerm,
   picked = null,
@@ -556,6 +558,11 @@ const ProductsList = () => {
     });
   }, [suggestedItemSubCategories, searchTerm, selectedItemSubCategories.length]);
 
+  // Nothing searched, filtered or sorted: the ELCINA members' selection, 20 per page, pages 1-10.
+  const isDefaultView = !searchTerm.trim() && !sortBy && selectedCategories.length === 0 && selectedSubCategories.length === 0
+    && selectedItemCategories.length === 0 && selectedItemSubCategories.length === 0 && selectedItems.length === 0
+    && selectedStates.length === 0 && selectedCities.length === 0 && selectedCompanies.length === 0;
+
   const fetchProducts = useCallback(async (pageNumber = 1, append = false) => {
     if (append && scrollLoadingRef.current) return; // a newer list request replaces an older one (request id below)
     const requestId = ++productsRequestIdRef.current;
@@ -568,7 +575,7 @@ const ProductsList = () => {
       setLoading(true);
     }
     try {
-      let url = `${API_BASE_URL}/products?is_delete=0&status=1&is_approve=1&is_front=1&limit=15&page=${pageNumber}`;
+      let url = `${API_BASE_URL}/products?is_delete=0&status=1&is_approve=1&is_front=1&limit=${PAGE_SIZE}&page=${pageNumber}`;
       // A chosen Item Sub Category replaces the header search text (Suggested chips) - unless the visitor
       // typed a Product Title, which is then applied together with the Item Sub Category and the other filters.
       const hasSuggestedSubcategorySelection = selectedItemSubCategories.length > 0 && !titleTyped;
@@ -614,11 +621,8 @@ const ProductsList = () => {
       if (sortBy) {
         url += `&sort_by=${sortBy}`;
       }
-      // No search text and no filter at all: ask for the small default selection, not the whole catalogue.
-      const nothingChosen = !searchTerm.trim() && selectedCategories.length === 0 && selectedSubCategories.length === 0
-        && selectedItemCategories.length === 0 && selectedItemSubCategories.length === 0 && selectedItems.length === 0
-        && selectedStates.length === 0 && selectedCities.length === 0 && selectedCompanies.length === 0;
-      if (nothingChosen && pageNumber === 1) url += `&default_view=1`;
+      // No search text, filter or sort: ask for the ELCINA members' selection (20 per page, max 10 pages).
+      if (isDefaultView) url += `&default_view=1`;
       // Add searchTerm to server-side query
       if (effectiveSearchTerm && effectiveSearchTerm.trim() !== "") {
         url += `&search=${encodeURIComponent(effectiveSearchTerm)}`;
@@ -651,8 +655,8 @@ const ProductsList = () => {
       } else {
         setProductsData(newProducts);
       }
-      const loadedSoFar = pageNumber * 15;
-      if (newProducts.length === 0 || newProducts.length < 15 || loadedSoFar >= res.data.total) {
+      const loadedSoFar = pageNumber * PAGE_SIZE;
+      if (newProducts.length === 0 || newProducts.length < PAGE_SIZE || loadedSoFar >= res.data.total) {
         setHasMore(false);
       } else {
         setHasMore(true);
@@ -672,6 +676,7 @@ const ProductsList = () => {
       }
     }
   }, [
+    isDefaultView,
     searchTerm,
     titleTyped,
     selectedCategories,
@@ -738,23 +743,38 @@ const ProductsList = () => {
   }, [filtersReady, selectedCategories, selectedSubCategories, selectedItemCategories, selectedItemSubCategories,
     selectedStates, selectedCities, selectedCompanies, sortBy, searchTerm]);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      if (
-        window.innerHeight + window.scrollY + 100 >=
-        document.documentElement.scrollHeight &&
-        hasMore &&
-        !scrollLoading &&
-        !loading
-      ) {
-        const nextPage = page + 1;
-        setPage(nextPage);
-        fetchProducts(nextPage, true);
-      }
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [page, hasMore, scrollLoading, loading, fetchProducts]);
+  // Search / filter results: the "View More Results" button adds the next page.
+  const loadMoreResults = () => {
+    if (!hasMore || scrollLoading || loading) return;
+    const nextPage = page + 1;
+    setPage(nextPage);
+    fetchProducts(nextPage, true);
+  };
+  // Default view: numbered pages (1-10).
+  const goToPage = (n) => {
+    if (loading || n < 1) return;
+    setPage(n);
+    fetchProducts(n, false);
+    const bar = document.getElementById("products-location-bar");
+    if (bar) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  // A new Product Title search starts fresh: earlier category / location / company filters are dropped
+  // (also when the same text is pasted again or the box is cleared) and the list refreshes by itself.
+  const startNewSearch = (value) => {
+    setSelectedCategories([]);
+    setSelectedSubCategories([]);
+    setSelectedItemCategories([]);
+    setSelectedItemSubCategories([]);
+    setSelectedItems([]);
+    setSelectedStates([]);
+    setSelectedCities([]);
+    setSelectedCompanies([]);
+    setItemCategoryChipActive(false);
+    setTitleTyped(false);
+    pickedKeywordRef.current = null;
+    setSearchTerm(value);
+  };
 
   // Debounced search handler
   const handleSearch = (e) => {
@@ -763,22 +783,14 @@ const ProductsList = () => {
     if (debounceTimeout.current) {
       clearTimeout(debounceTimeout.current);
     }
-    debounceTimeout.current = setTimeout(() => {
-      // A new Product Title search starts fresh: earlier category / location / company filters are dropped
-      // (also when the same text is pasted again or the box is cleared) and the list refreshes by itself.
-      setSelectedCategories([]);
-      setSelectedSubCategories([]);
-      setSelectedItemCategories([]);
-      setSelectedItemSubCategories([]);
-      setSelectedItems([]);
-      setSelectedStates([]);
-      setSelectedCities([]);
-      setSelectedCompanies([]);
-      setItemCategoryChipActive(false);
-      setTitleTyped(false);
-      pickedKeywordRef.current = null;
-      setSearchTerm(value);
-    }, 700); // 700ms debounce
+    debounceTimeout.current = setTimeout(() => startNewSearch(value), 700); // 700ms debounce
+  };
+
+  const handlePopularSearch = (name) => {
+    if (debounceTimeout.current) clearTimeout(debounceTimeout.current);
+    setSearchInput(name);
+    startNewSearch(name);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleCategoryCheckboxChange = (categoryId) => {
@@ -837,6 +849,7 @@ const ProductsList = () => {
         params: countsItemCategoryId
           ? { item_category_id: countsItemCategoryId, ...(cityKey ? { user_city: cityKey } : {}), ...(stateKey ? { user_state: stateKey } : {}) }
           : {
+            ...(isDefaultView ? { default_view: 1 } : {}),
             ...(catKey ? { category_ids: catKey } : {}),
             ...(subKey ? { subcategory_ids: subKey } : {}),
             ...(cityKey ? { user_city: cityKey } : {}),
@@ -846,7 +859,7 @@ const ProductsList = () => {
       .then((res) => { if (!cancelled) setSubCategoryCounts(Array.isArray(res.data) ? res.data : []); })
       .catch(() => { if (!cancelled) setSubCategoryCounts([]); });
     return () => { cancelled = true; };
-  }, [countsItemCategoryId, allRelatedMode, catKey, subKey, cityKey, stateKey]);
+  }, [countsItemCategoryId, allRelatedMode, isDefaultView, catKey, subKey, cityKey, stateKey]);
 
   // After choosing a city / sub category on a phone (or from far down the page) bring the results back into view.
   const scrollToResults = () => {
@@ -885,7 +898,7 @@ const ProductsList = () => {
   // "Explore by Products" only shows when the visitor searches for an Item Category (chosen Item Category, or a text search
   // that matches one) - not on the plain page. Once an Item Sub Category is chosen it is hidden and the sibling sub
   // categories are listed in the left "Related Category" box instead.
-  const showExplore = selectedItemSubCategories.length === 0 && (isParentSearch || Boolean(searchRelatedId));
+  const showExplore = selectedItemSubCategories.length === 0 && (isParentSearch || Boolean(searchRelatedId) || isDefaultView);
   const exploreCards = showExplore ? subCategoriesWithProducts : [];
   // The sidebar lists the Item Sub Categories of the Item Category (parent search) or all siblings (sub search) that have
   // products (most first). Ones with 0 products are never shown; the chosen one stays visible in the Filter chips.
@@ -1096,7 +1109,7 @@ const ProductsList = () => {
               </div>
               <RelatedCategoryList
                 parentName={parentCategoryName}
-                parentTotal={isParentSearch || allRelatedMode ? (defaultView ? defaultView.fullTotal : productsTotal) : null}
+                parentTotal={isParentSearch || allRelatedMode ? productsTotal : null}
                 items={relatedItems}
                 selectedIds={selectedItemSubCategories}
                 parentActive={isParentSearch || allRelatedMode}
@@ -1517,6 +1530,7 @@ const ProductsList = () => {
                 itemSubCategory: selectedItemSubCategories,
                 search: (selectedItemSubCategories.length > 0 && !titleTyped) ? "" : searchTerm.trim(),
                 keywordIds: (selectedItemSubCategories.length > 0 && !titleTyped) ? [] : resolvedKeywordIds,
+                defaultView: isDefaultView,
               }}
               onSelect={handleCitySelect}
               onCityLoaded={handleCityLoaded}
@@ -1644,6 +1658,16 @@ const ProductsList = () => {
                 </div>
 
               )}
+            {isDefaultView && exploreCards.length > 0 && (
+              <div className="popular-search-row d-flex align-items-center flex-wrap gap-2 mb-3">
+                <strong className="me-1">Popular searches:</strong>
+                {exploreCards.slice(0, 6).map((sub) => (
+                  <button key={`pop-${sub.id}`} type="button" className="btn popular-search-chip" onClick={() => handlePopularSearch(sub.name)}>
+                    {sub.name}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="d-sm-flex align-items-center justify-content-between mb-2 primary-color-bg px-3 py-2 rounded-2 text-white">
               <div className="d-flex mobileblock mb-0">
                 <strong className="text-nowrap me-1">Sort By :</strong>
@@ -1724,7 +1748,7 @@ const ProductsList = () => {
               </div>
               <div className="ms-auto d-flex gap-2 align-items-center justify-content-between mobileblock">
                 <p className="mb-0 text-nowrap">
-                  {defaultView ? `Showing ${productsTotal} of ${defaultView.fullTotal} Products` : `${productsTotal} Products`}
+                  {defaultView ? `Top ${productsTotal} of ${defaultView.fullTotal} Products` : `${productsTotal} Products`}
                 </p>
                 <div className="text-end d-lg-none d-sm-block d-none">
                   <button
@@ -2056,6 +2080,20 @@ const ProductsList = () => {
                 )}
                 {!loading && scrollLoading && (
                   <ProductSkeletonLoader count={3} isListView={isListView} />
+                )}
+                {!loading && !isDefaultView && hasMore && !scrollLoading && filteredProducts.length > 0 && (
+                  <div className="text-center my-4">
+                    <button type="button" className="btn view-more-results-btn" onClick={loadMoreResults}>
+                      View More Results <i className="bx bx-chevron-down" />
+                    </button>
+                  </div>
+                )}
+                {!loading && isDefaultView && filteredProducts.length > 0 && Math.ceil(productsTotal / PAGE_SIZE) > 1 && (
+                  <nav className="default-pagination d-flex justify-content-center align-items-center gap-3 my-4" aria-label="Products pages">
+                    <button type="button" className="btn pager-btn" disabled={page <= 1} onClick={() => goToPage(page - 1)}>Previous</button>
+                    <span className="pager-info">Page {page} of {Math.ceil(productsTotal / PAGE_SIZE)}</span>
+                    <button type="button" className="btn pager-btn" disabled={page >= Math.ceil(productsTotal / PAGE_SIZE)} onClick={() => goToPage(page + 1)}>Next</button>
+                  </nav>
                 )}
               </div>
             </div>

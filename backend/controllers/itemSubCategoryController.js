@@ -750,6 +750,12 @@ exports.getItemSubCategoriesWithCounts = async (req, res) => {
       productWhere.sub_category = { [Op.in]: csv(req.query.subcategory_ids) };
     }
 
+    // Plain /products page without search or filter: only the products of the default selection.
+    if (String(req.query.default_view || '') === '1') {
+      const { getDefaultProducts } = require('../utils/defaultProducts');
+      productWhere.id = { [Op.in]: (await getDefaultProducts()).ids.concat(0) };
+    }
+
     const counts = await Products.findAll({
       attributes: [
         'item_subcategory_id',
