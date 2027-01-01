@@ -51,4 +51,12 @@ const getDefaultProducts = async () => {
   return value;
 };
 
-module.exports = { getDefaultProducts, DEFAULT_PAGE_SIZE, DEFAULT_MAX_PAGES };
+// The products of one page of the default selection (default_page=1..10); the whole selection when no page is given.
+const getDefaultPageIds = async (page) => {
+  const { ids } = await getDefaultProducts();
+  const n = parseInt(page, 10);
+  if (!n || n < 1) return ids;
+  return ids.slice((n - 1) * DEFAULT_PAGE_SIZE, n * DEFAULT_PAGE_SIZE);
+};
+
+module.exports = { getDefaultProducts, getDefaultPageIds, DEFAULT_PAGE_SIZE, DEFAULT_MAX_PAGES };

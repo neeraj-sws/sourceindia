@@ -849,7 +849,7 @@ const ProductsList = () => {
         params: countsItemCategoryId
           ? { item_category_id: countsItemCategoryId, ...(cityKey ? { user_city: cityKey } : {}), ...(stateKey ? { user_state: stateKey } : {}) }
           : {
-            ...(isDefaultView ? { default_view: 1 } : {}),
+            ...(isDefaultView ? { default_view: 1, default_page: page } : {}),
             ...(catKey ? { category_ids: catKey } : {}),
             ...(subKey ? { subcategory_ids: subKey } : {}),
             ...(cityKey ? { user_city: cityKey } : {}),
@@ -859,7 +859,7 @@ const ProductsList = () => {
       .then((res) => { if (!cancelled) setSubCategoryCounts(Array.isArray(res.data) ? res.data : []); })
       .catch(() => { if (!cancelled) setSubCategoryCounts([]); });
     return () => { cancelled = true; };
-  }, [countsItemCategoryId, allRelatedMode, isDefaultView, catKey, subKey, cityKey, stateKey]);
+  }, [countsItemCategoryId, allRelatedMode, isDefaultView, isDefaultView ? page : 0, catKey, subKey, cityKey, stateKey]);
 
   // After choosing a city / sub category on a phone (or from far down the page) bring the results back into view.
   const scrollToResults = () => {
@@ -1109,7 +1109,7 @@ const ProductsList = () => {
               </div>
               <RelatedCategoryList
                 parentName={parentCategoryName}
-                parentTotal={isParentSearch || allRelatedMode ? productsTotal : null}
+                parentTotal={isParentSearch || allRelatedMode ? (isDefaultView ? productsData.length : productsTotal) : null}
                 items={relatedItems}
                 selectedIds={selectedItemSubCategories}
                 parentActive={isParentSearch || allRelatedMode}
@@ -1531,6 +1531,7 @@ const ProductsList = () => {
                 search: (selectedItemSubCategories.length > 0 && !titleTyped) ? "" : searchTerm.trim(),
                 keywordIds: (selectedItemSubCategories.length > 0 && !titleTyped) ? [] : resolvedKeywordIds,
                 defaultView: isDefaultView,
+                defaultPage: isDefaultView ? page : 0,
               }}
               onSelect={handleCitySelect}
               onCityLoaded={handleCityLoaded}

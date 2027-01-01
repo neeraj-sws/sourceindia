@@ -752,8 +752,8 @@ exports.getItemSubCategoriesWithCounts = async (req, res) => {
 
     // Plain /products page without search or filter: only the products of the default selection.
     if (String(req.query.default_view || '') === '1') {
-      const { getDefaultProducts } = require('../utils/defaultProducts');
-      productWhere.id = { [Op.in]: (await getDefaultProducts()).ids.concat(0) };
+      const { getDefaultPageIds } = require('../utils/defaultProducts');
+      productWhere.id = { [Op.in]: (await getDefaultPageIds(req.query.default_page)).concat(0) };
     }
 
     const counts = await Products.findAll({
